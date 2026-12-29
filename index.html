@@ -1,0 +1,3964 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<meta name="theme-color" content="#bfe8f5" />
+<link rel="icon" href="data:," />
+<title>松戸まち育て</title>
+<meta name="description" content="松戸の街を宿場町の時代から未来まで育てる街づくり進化ゲーム。ピンをタップして進化させ、6つの歴史フェーズで街を発展させよう！" />
+<!-- SNSでリンクを共有したときの表示（X・LINE・Facebookなど）。
+     公開URLに依存しないよう、画像は相対パスで指定している -->
+<link rel="canonical" href="https://katsu1101.github.io/matsudo-machi-sodete/" />
+<meta property="og:url" content="https://katsu1101.github.io/matsudo-machi-sodete/" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="松戸まち育て" />
+<meta property="og:title" content="松戸まち育て" />
+<meta property="og:description" content="松戸の街を宿場町の時代から未来まで育てる街づくり進化ゲーム。ピンをタップして進化させ、6つの歴史フェーズで街を発展させよう！" />
+<meta property="og:locale" content="ja_JP" />
+<meta property="og:image" content="https://katsu1101.github.io/matsudo-machi-sodete/og-image.jpg" />
+<meta property="og:image:type" content="image/jpeg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="松戸まち育て（木造の松戸駅舎、江戸川の船、水戸街道の宿場町、野馬のロゴ）" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="松戸まち育て" />
+<meta name="twitter:description" content="松戸の街を宿場町の時代から未来まで育てる街づくり進化ゲーム。ピンをタップして進化させ、6つの歴史フェーズで街を発展させよう！" />
+<meta name="twitter:image" content="https://katsu1101.github.io/matsudo-machi-sodete/og-image.jpg" />
+<meta name="twitter:image:alt" content="松戸まち育て（木造の松戸駅舎、江戸川の船、水戸街道の宿場町、野馬のロゴ）" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin:0; height:100%; overflow:hidden; }
+  body {
+    font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Yu Gothic UI",system-ui,sans-serif;
+    background:linear-gradient(180deg,#f7c98b 0%,#f9e3bd 55%,#fdf0d5 100%);
+    color:#3d4a42; user-select:none; -webkit-user-select:none;
+    transition:none;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  #scene { position:fixed; inset:0; touch-action:none; cursor:grab; }
+  #scene:active { cursor:grabbing; }
+  canvas { display:block; }
+  /* 時代ごとの色合い */
+  #eraTint {
+    position:fixed; inset:0; z-index:5; pointer-events:none;
+    background:transparent; display:none;
+  }
+
+  /* ---------- HUD ---------- */
+  .hud { position:fixed; z-index:10; }
+  #status {
+    top:calc(10px + env(safe-area-inset-top,0px)); left:10px;
+    background:rgba(255,255,255,.95); border:3px solid #fff; border-radius:18px;
+    box-shadow:0 6px 20px rgba(70,110,90,.22); padding:12px 16px 13px; width:264px;
+  }
+  #phaseName { font-size:16px; font-weight:800; color:#b07d2b; line-height:1.25; margin:0 0 2px; }
+  #phaseName .phaseNo { color:#e86a92; }
+  #eraDots { display:flex; align-items:center; gap:0; margin:5px 0 7px; }
+  #eraDots i {
+    width:13px; height:13px; border-radius:50%; background:#e4efe6; display:block;
+    border:2px solid #fff; box-shadow:0 1px 4px rgba(70,110,90,.3); flex:none;
+  }
+  #eraDots i.done { background:#7fd08c; }
+  #eraDots i.now { background:#ff7d9c; transform:scale(1.3); }
+  #eraDots i.next { animation:eraNext 1.1s ease-in-out infinite; }
+  @keyframes eraNext {
+    0%,100%{box-shadow:0 0 0 0 rgba(255,125,156,.0); transform:scale(1)}
+    50%{box-shadow:0 0 0 5px rgba(255,125,156,.45); transform:scale(1.25)}
+  }
+  #eraDots span { flex:1; height:3px; background:#e4efe6; border-radius:99px; }
+  #eraDots span.done { background:#7fd08c; }
+  #status .row { display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
+  #status .label { font-size:12px; font-weight:800; color:#5b7a68; letter-spacing:.04em; }
+  #devPct { font-size:22px; font-weight:800; color:#e86a92; line-height:1; font-variant-numeric:tabular-nums; }
+  #devBarWrap { height:12px; background:#e4efe6; border-radius:99px; margin:7px 0 8px; overflow:hidden; }
+  #devBar { height:100%; width:0%; border-radius:99px; background:linear-gradient(90deg,#7fd08c,#ffb84d,#ff7d9c); transition:width .7s cubic-bezier(.34,1.4,.64,1); }
+  #status .sub { display:flex; justify-content:space-between; gap:6px; white-space:nowrap; font-size:12px; font-weight:700; color:#5b7a68; }
+  #status .sub b { color:#3d4a42; font-variant-numeric:tabular-nums; }
+  #goalLine { font-size:12.5px; font-weight:800; color:#1f8a7d; margin:6px 0 0; line-height:1.45; }
+
+  #tools { top:calc(10px + env(safe-area-inset-top,0px)); right:10px; display:flex; gap:8px; }
+  .tool-btn {
+    min-width:46px; min-height:46px; padding:0 14px; border:3px solid #fff; border-radius:99px;
+    background:rgba(255,255,255,.9); box-shadow:0 6px 16px rgba(70,110,90,.22);
+    font:inherit; font-size:14px; font-weight:800; color:#3d4a42; cursor:pointer;
+  }
+  .tool-btn:active { transform:scale(.94); }
+  #resetBtn { color:#d94f70; }
+  /* 方位磁針：針は常に北（N）を指し、画面の回転に合わせて回る。
+     常磐線は南北から少し時計回りに傾き、ゲームは西から東を向いた状態なので、
+     初期表示では北は右寄りの右上方向を指す */
+  #compassRow {
+    top:calc(66px + env(safe-area-inset-top,0px)); right:10px;
+    display:flex; align-items:center; gap:6px;
+  }
+  #compass {
+    position:relative; flex:none;
+    width:58px; height:58px; border-radius:50%;
+    background:rgba(255,255,255,.95); border:3px solid #fff;
+    box-shadow:0 6px 16px rgba(70,110,90,.22);
+  }
+  #compassNeedle {
+    position:absolute; inset:0; transform-origin:50% 50%;
+    transform:rotate(72deg); /* 初期：北は右寄りの右上 */
+    will-change:transform;
+  }
+  #compassNeedle .needle {
+    position:absolute; left:50%; top:50%; width:15px; height:42px;
+    transform:translate(-50%,-50%);
+    background:linear-gradient(180deg,#e84f70 0 50%,#b9c4bc 50% 100%);
+    clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);
+  }
+  #compassNeedle .compass-n {
+    position:absolute; left:50%; top:0; transform:translateX(-50%);
+    font-size:11px; font-weight:800; color:#d94f70; line-height:1;
+  }
+  #compass .compass-center {
+    position:absolute; left:50%; top:50%; width:8px; height:8px; border-radius:50%;
+    transform:translate(-50%,-50%); background:#3d4a42; border:2px solid #fff;
+  }
+  #bgmBtn {
+    z-index:40; /* タイトル画面（z-index:30）の上でも押せるように */
+    top:calc(132px + env(safe-area-inset-top,0px)); right:10px;
+    min-height:40px; padding:0 13px; border:3px solid #fff; border-radius:99px;
+    background:rgba(255,255,255,.95); box-shadow:0 6px 16px rgba(70,110,90,.22);
+    font:inherit; font-size:13px; font-weight:800; color:#1f8a7d; cursor:pointer;
+  }
+  #bgmBtn:active { transform:scale(.94); }
+  #bgmBtn.off { color:#9aa5a0; }
+  /* タイトル画面では右上に置く。他のHUDはタイトル画面の下なので隠す */
+  body:not(.started) #bgmBtn { top:calc(10px + env(safe-area-inset-top,0px)); }
+  body:not(.started) #status, body:not(.started) #tools,
+  body:not(.started) #compassRow, body:not(.started) #panel { display:none; }
+
+  /* ---------- Pins ---------- */
+  #pins { position:fixed; inset:0; z-index:12; pointer-events:none; overflow:hidden; display:none; }
+  body.started #pins { display:block; }
+  .pin {
+    position:absolute; left:0; top:0; transform:translate(-50%,-100%);
+    pointer-events:auto; border:none; background:none; padding:14px 10px 10px; margin:0; overflow:visible;
+    font:inherit; cursor:pointer; display:flex; flex-direction:column; align-items:center;
+    touch-action:manipulation;
+    filter:drop-shadow(0 3px 0 rgba(255,255,255,.95)) drop-shadow(0 6px 8px rgba(40,70,55,.5));
+  }
+  .pin .bubble {
+    position:relative; z-index:1;
+    display:flex; align-items:center; gap:6px; white-space:nowrap;
+    background:#fff; border:3.5px solid var(--c); color:#2f3d35;
+    font-size:13px; font-weight:800; line-height:1; padding:8px 11px; border-radius:99px;
+    box-shadow:0 0 0 2.5px rgba(255,255,255,.95),0 5px 14px rgba(40,70,55,.45);
+    transition:transform .15s;
+  }
+  .pin:hover .bubble, .pin:active .bubble { transform:scale(1.12); }
+  .pin .dots { display:flex; gap:2.5px; }
+  .pin .dots i { width:6px; height:6px; border-radius:50%; background:#dfe8e0; display:block; }
+  .pin .dots i.on { background:var(--c); }
+  .pin .tip {
+    position:relative; z-index:0;
+    width:0; height:0; margin-top:-1px;
+    border-left:8px solid transparent; border-right:8px solid transparent;
+    border-top:13px solid var(--c);
+  }
+  .pin .badge {
+    /* ピン本体（吹き出し）より必ず手前に出す */
+    position:absolute; top:-9px; right:-7px; z-index:5; pointer-events:none;
+    background:#ff7d9c; color:#fff;
+    font-size:10.5px; font-weight:800; line-height:1.25; padding:2.5px 7px;
+    border-radius:99px; border:2px solid #fff;
+    box-shadow:0 3px 8px rgba(160,50,80,.45);
+    animation:bob 1.1s ease-in-out infinite; white-space:nowrap;
+  }
+  @keyframes bob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-4px)} }
+  .pin.wiggle { animation:wiggle .45s ease-in-out; }
+  @keyframes wiggle { 0%,100%{margin-left:0} 25%{margin-left:-5px} 75%{margin-left:5px} }
+  .pin.ready .bubble {
+    animation:readyHop .9s ease-in-out infinite;
+    box-shadow:0 6px 16px rgba(60,90,70,.35);
+  }
+  @keyframes readyHop {
+    0%,100%{transform:translateY(0) scale(1.06)}
+    50%{transform:translateY(-8px) scale(1.14)}
+  }
+  .pin.waiting { opacity:.82; }
+  .pin.waiting .bubble { filter:saturate(.35); border-style:dashed; }
+  .pin.waiting .badge { background:#9aa5a0; animation:none; }
+  .pin.hint-pulse .bubble {
+    box-shadow:0 0 0 5px rgba(77,163,216,.75),0 0 24px 6px rgba(77,163,216,.8);
+  }
+  .pin.dot .bubble {
+    width:26px; height:26px; padding:0; border-radius:50%;
+    background:var(--c); border:3.5px solid #fff;
+    box-shadow:0 0 0 2px var(--c),0 5px 12px rgba(40,70,55,.5);
+  }
+  .pin.dot .pin-name, .pin.dot .dots, .pin.dot .badge { display:none; }
+  .pin.dot .tip { border-left-width:5px; border-right-width:5px; border-top-width:8px; }
+  .pin.new .bubble { animation:pinNew .85s cubic-bezier(.34,1.56,.64,1); border-color:#2fbfae; }
+  .pin.new .tip { border-top-color:#2fbfae; }
+  .pin.new .badge { background:#2fbfae; }
+  @keyframes pinNew {
+    0%{transform:translateY(-46px) scale(.4);opacity:0}
+    55%{transform:translateY(5px) scale(1.18);opacity:1}
+    75%{transform:translateY(-4px) scale(1.05)}
+    100%{transform:translateY(0) scale(1)}
+  }
+  .pin.synergy { opacity:1; }
+  .pin.synergy .bubble {
+    border-color:#f2b234; background:#fff6d8;
+    box-shadow:0 0 0 4px rgba(255,214,110,.85),0 0 26px 6px rgba(255,184,77,.85);
+    animation:synergyPulse 1.25s ease-in-out infinite alternate;
+  }
+  .pin.synergy .tip { border-top-color:#f2b234; }
+  .pin.synergy .badge { background:#f2a007; }
+  @keyframes synergyPulse { from{transform:scale(1.05)} to{transform:scale(1.13)} }
+  /* メッセージ表示中はピンの跳ね・震えを止めて静かに見せる */
+  body.banner-on .pin .bubble,
+  body.banner-on .pin .badge,
+  body.banner-on .pin.wiggle { animation:none !important; }
+  body.banner-on .pin.ready .bubble { transform:scale(1.06); }
+  body.banner-on .pin.synergy .bubble { transform:scale(1.1); }
+  body.banner-on .pin .badge { transform:none; }
+  /* 相乗効果の演出中はピンを消し、光のアーチや星で見せる。
+     ただしチェンジ中のピンは例外：名称が回って新名称になる
+     アニメーションを最後まで見せてから消す */
+  .pin { transition:opacity .25s ease; }
+  body.synergy-on .pin:not(.renaming) { opacity:0 !important; pointer-events:none !important; }
+  body.synergy-on .pin.renaming { pointer-events:none !important; }
+  /* 進化→相乗効果／フェーズ演出→次のピン活性化、の順番を守る。
+     演出中は名称変更中のピンと、フェーズで順に現れるNEWピンだけ見せ、
+     どれもクリック・跳ね・光る活性化はさせない */
+  body.event-sequence .pin { pointer-events:none !important; }
+  body.event-sequence .pin:not(.new):not(.renaming) { opacity:0 !important; }
+  body.event-sequence .pin.new .bubble {
+    animation:pinNew .85s cubic-bezier(.34,1.56,.64,1) !important;
+  }
+  body.event-sequence .pin .badge { animation:none !important; }
+
+  /* ---------- Event banner ---------- */
+  #eventBanner {
+    position:fixed; z-index:16; left:50%; top:15%;
+    transform:translateX(-50%) scale(.6); opacity:0; pointer-events:none;
+    width:min(540px,calc(100vw - 32px)); text-align:center;
+    border:4px solid #fff; border-radius:26px; padding:14px 22px 13px;
+    color:#fff; box-shadow:0 16px 40px rgba(90,70,20,.35);
+  }
+  #eventBanner.show { animation:bannerIn .85s cubic-bezier(.34,1.56,.64,1) forwards; }
+  #eventBanner.fade-out { animation:bannerOut .85s ease forwards; }
+  @keyframes bannerOut { from{opacity:1;transform:translateX(-50%) translateY(0) scale(1)} to{opacity:0;transform:translateX(-50%) translateY(-12px) scale(.97)} }
+  #eventBanner.synergy { background:linear-gradient(120deg,#ff7d9c,#ffb84d); }
+  #eventBanner.phase { background:linear-gradient(120deg,#8a6a4a,#d9a066); }
+  #eventBanner.phase.p2 { background:linear-gradient(120deg,#5fb3a6,#8fd0c8); }
+  #eventBanner.phase.p3 { background:linear-gradient(120deg,#5b7a9e,#8fb3d5); }
+  #eventBanner.phase.p4 { background:linear-gradient(120deg,#f2a007,#ffb84d); }
+  #eventBanner.phase.p5 { background:linear-gradient(120deg,#e86a92,#ff9db4); }
+  #eventBanner.phase.p6 { background:linear-gradient(120deg,#2fbfae,#4da3d8,#b48ce0); }
+  #eventKind { font-size:13px; font-weight:800; letter-spacing:.22em; margin:0 0 2px; }
+  #eventTitle { font-size:29px; font-weight:800; line-height:1.2; margin:0;
+    text-shadow:0 2px 0 rgba(120,60,0,.25); }
+  #eventSub { font-size:14px; font-weight:800; margin:4px 0 0; line-height:1.5; }
+  @keyframes bannerIn {
+    0%{transform:translateX(-50%) translateY(-26px) scale(.6) rotate(-2deg);opacity:0}
+    60%{transform:translateX(-50%) translateY(4px) scale(1.06) rotate(1deg);opacity:1}
+    100%{transform:translateX(-50%) translateY(0) scale(1) rotate(0);opacity:1}
+  }
+  @media (max-width:560px) {
+    #eventBanner { top:13%; padding:11px 14px 10px; }
+    #eventTitle { font-size:22px; }
+    #eventSub { font-size:12.5px; }
+  }
+
+  /* ---------- Calendar flip (phase change) ---------- */
+  #calendarFlip {
+    position:fixed; z-index:15; left:50%; top:44%;
+    transform:translate(-50%,-50%); width:min(300px,72vw); height:196px;
+    perspective:900px; pointer-events:none; display:none;
+    filter:drop-shadow(0 16px 28px rgba(70,90,60,.35));
+  }
+  #calendarFlip.show { display:block; }
+  .cal-page {
+    position:absolute; inset:0; border-radius:16px; overflow:hidden;
+    background:linear-gradient(180deg,#fffdf4,#fff3d6);
+    border:3px solid #fff; transform-origin:50% 0;
+    backface-visibility:hidden; -webkit-backface-visibility:hidden;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:6px; padding:18px 14px 14px; text-align:center;
+    animation:calFlip .72s cubic-bezier(.45,.05,.55,.95) forwards;
+  }
+  .cal-page::before {
+    content:''; position:absolute; top:0; left:0; right:0; height:34px;
+    background:linear-gradient(90deg,#ff7d9c,#ffb84d);
+  }
+  .cal-page .cal-year { font-size:15px; font-weight:800; color:#b07d2b; letter-spacing:.14em; margin-top:22px; }
+  .cal-page .cal-era { font-size:27px; font-weight:800; color:#3d4a42; line-height:1.25; }
+  .cal-page.last { background:linear-gradient(180deg,#ffffff,#e8f8f0); animation:none; }
+  .cal-page.last .cal-era { color:#1f8a7d; }
+  @keyframes calFlip {
+    0%{transform:rotateX(0deg);opacity:1}
+    70%{opacity:1}
+    100%{transform:rotateX(-102deg);opacity:0}
+  }
+  @media (max-width:560px) {
+    #calendarFlip { width:min(260px,74vw); height:172px; top:42%; }
+    .cal-page .cal-era { font-size:23px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cal-page { animation:none; opacity:0; }
+    .cal-page.last { opacity:1; }
+  }
+  /* 名称が変わるチェンジのとき：名称ラベルがクルッと回って新名称になる。
+     前半で旧名称が裏返り、回転の途中で新名称に切り替わって表に戻る */
+  .pin .pin-name { display:inline-block; transform-origin:50% 50%; }
+  .pin.renaming .bubble {
+    border-color:#f2a007; background:#fff6d8;
+    box-shadow:0 0 0 5px rgba(255,214,110,.9),0 0 28px 8px rgba(255,184,77,.9);
+  }
+  .pin.renaming .badge { background:#f2a007; }
+  .pin.name-out .pin-name { animation:nameSpinOut .48s ease-in forwards; }
+  .pin.name-in .pin-name { animation:nameSpinIn .85s cubic-bezier(.2,1.6,.4,1) forwards; color:#b97a00; }
+  @keyframes nameSpinOut {
+    0%{transform:perspective(320px) rotateY(0deg) scale(1);opacity:1}
+    100%{transform:perspective(320px) rotateY(92deg) scale(.85);opacity:0}
+  }
+  @keyframes nameSpinIn {
+    0%{transform:perspective(320px) rotateY(-92deg) scale(.85);opacity:0}
+    55%{transform:perspective(320px) rotateY(0deg) scale(1.4);opacity:1}
+    100%{transform:perspective(320px) rotateY(0deg) scale(1.12);opacity:1}
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pin.name-out .pin-name,.pin.name-in .pin-name { animation:none; }
+  }
+
+  /* ---------- Bottom panel ---------- */
+  #panel {
+    left:50%; transform:translateX(-50%);
+    bottom:calc(12px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    width:min(580px, calc(100vw - 20px));
+    background:rgba(255,255,255,.96); border:3px solid #fff; border-radius:20px;
+    box-shadow:0 8px 24px rgba(70,110,90,.25); padding:12px 18px 13px; text-align:center;
+  }
+  #panelTitle { font-size:17px; font-weight:800; margin:0 0 3px; }
+  #panelTitle .lv { color:#e86a92; }
+  #panelText { font-size:13.5px; font-weight:500; line-height:1.55; margin:0; color:#52655a; }
+  #panelNext { font-size:12px; font-weight:800; color:#b07d2b; margin:6px 0 0; }
+  #panelHint { font-size:12px; font-weight:800; color:#1f8a7d; margin:4px 0 0; }
+  #panel.pop { animation:panelPop .65s cubic-bezier(.34,1.56,.64,1); }
+  @keyframes panelPop { 0%{transform:translateX(-50%) scale(.92)} 100%{transform:translateX(-50%) scale(1)} }
+
+  /* ---------- Title screen ---------- */
+  #titleScreen {
+    position:fixed; inset:0; z-index:30; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:14px; cursor:pointer;
+    padding:calc(14px + env(safe-area-inset-top,0px)) 12px
+      calc(16px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    background:linear-gradient(180deg,#bfe8f5 0%,#e8f7ee 52%,#fde8f0 100%);
+    transition:opacity .5s ease;
+  }
+  #titleScreen.hidden { opacity:0; pointer-events:none; }
+  #titleLogo {
+    display:block; width:min(96vw,880px); max-height:70vh;
+    object-fit:contain; border-radius:18px;
+    box-shadow:0 14px 36px rgba(90,110,80,.28);
+  }
+  #titleSub {
+    margin:0; font-size:14px; font-weight:800; color:#52655a; text-align:center;
+    line-height:1.55; padding:0 10px;
+  }
+  #startBtn {
+    min-height:56px; padding:0 38px; border:3px solid #fff; border-radius:99px;
+    font:inherit; font-size:18px; font-weight:800; color:#fff; cursor:pointer;
+    background:linear-gradient(120deg,#ff7d9c,#f2a007);
+    box-shadow:0 6px 0 #d94f70,0 12px 24px rgba(90,70,20,.25);
+    animation:startGlow 1.6s ease-in-out infinite;
+  }
+  #startBtn:active { transform:translateY(3px); box-shadow:0 3px 0 #d94f70; }
+  @keyframes startGlow {
+    0%,100%{box-shadow:0 6px 0 #d94f70,0 12px 24px rgba(90,70,20,.25)}
+    50%{box-shadow:0 6px 0 #d94f70,0 12px 34px rgba(242,160,7,.55)}
+  }
+  @media (max-width:560px) {
+    #titleLogo { width:97vw; max-height:62vh; border-radius:14px; }
+    #titleSub { font-size:12.5px; }
+    #startBtn { min-height:52px; font-size:16.5px; padding:0 32px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #titleScreen { transition:none; }
+    #startBtn { animation:none; }
+  }
+
+  /* ---------- Completion ---------- */
+  #complete {
+    position:fixed; inset:0; z-index:20; display:none; align-items:center; justify-content:center;
+    background:rgba(70,110,90,.28); padding:20px;
+  }
+  #complete.show { display:flex; }
+  #complete .card {
+    background:#fffdf4; border:4px solid #ffd66e; border-radius:26px; text-align:center;
+    padding:28px 30px 24px; max-width:420px; width:100%;
+    box-shadow:0 18px 44px rgba(70,90,60,.35);
+    animation:panelPop2 .5s cubic-bezier(.34,1.56,.64,1);
+  }
+  @keyframes panelPop2 { 0%{transform:scale(.8)} 100%{transform:scale(1)} }
+  #complete h2 { margin:0 0 8px; font-size:26px; font-weight:800; color:#e86a92; }
+  #complete p { margin:0 0 18px; font-size:14px; line-height:1.7; color:#52655a; font-weight:500; }
+  #complete .btns { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+  .big-btn {
+    min-height:50px; padding:0 22px; border:none; border-radius:99px; cursor:pointer;
+    font:inherit; font-size:15px; font-weight:800; color:#fff; background:#ff7d9c;
+    box-shadow:0 5px 0 #d94f70;
+  }
+  .big-btn:active { transform:translateY(3px); box-shadow:0 2px 0 #d94f70; }
+  .big-btn.ghost { background:#eef5ef; color:#3d4a42; box-shadow:0 5px 0 #cfe0d2; }
+
+  #err {
+    position:fixed; z-index:50; left:10px; right:10px; top:70px; display:none;
+    background:#fff0f0; border:2px solid #e88; border-radius:12px; padding:10px 14px;
+    font-size:13px; color:#933; white-space:pre-wrap;
+  }
+
+  @media (max-width:560px) {
+    /* コンパス列（右側 約144px）と重ならない範囲でできるだけ広く */
+    #status { width:min(216px, calc(100vw - 172px)); padding:9px 12px 10px; }
+    #phaseName { font-size:12.5px; }
+    #devPct { font-size:20px; }
+    #status .sub { font-size:11.5px; }
+    #goalLine { font-size:11.5px; }
+    .tool-btn { min-width:42px; min-height:42px; padding:0 10px; font-size:13px; }
+    #compassRow { top:calc(60px + env(safe-area-inset-top,0px)); right:8px; gap:5px; }
+    #compass { width:50px; height:50px; }
+    #compassNeedle .needle { width:13px; height:36px; }
+    #compassNeedle .compass-n { font-size:10px; }
+    #bgmBtn { top:calc(116px + env(safe-area-inset-top,0px)); min-height:38px; font-size:12px; padding:0 11px; }
+    .pin .bubble { font-size:12px; padding:6px 8px; }
+    #panelTitle { font-size:15.5px; }
+    #panelText { font-size:12.5px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pin .badge { animation:none; }
+    .pin.synergy .bubble, .pin.new .bubble, .pin.ready .bubble { animation:none; }
+    body.event-sequence .pin.new .bubble { animation:none !important; }
+    #eventBanner.show { animation:none; opacity:1; transform:translateX(-50%); }
+    #eventBanner.fade-out { animation:none; opacity:0; }
+    #devBar { transition:none; }
+    body, #eraTint { transition:none; }
+    #eraDots i.next { animation:none; }
+  }
+</style>
+</head>
+<body>
+<div id="scene"></div>
+<div id="eraTint"></div>
+<div id="pins"></div>
+
+<div class="hud" id="status">
+  <p id="phaseName"><span class="phaseNo">第1フェーズ</span> 宿場町の時代</p>
+  <div id="eraDots" aria-hidden="true"></div>
+  <div class="row"><span class="label">街の発展度</span><span id="devPct">0%</span></div>
+  <div id="devBarWrap"><div id="devBar"></div></div>
+  <div class="sub"><span>人口 <b id="pop">700</b>人</span><span>相乗効果 <b id="comboCount">0/20</b></span></div>
+  <p id="goalLine"></p>
+</div>
+
+<div class="hud" id="tools">
+  <button class="tool-btn" id="resetBtn">はじめから</button>
+</div>
+
+<div class="hud" id="compassRow">
+  <button class="tool-btn" id="rotL" aria-label="左にまわす">◀</button>
+  <div id="compass" role="img" aria-label="方位磁針：針は北を指し、画面の回転に合わせて回ります">
+    <div id="compassNeedle">
+      <span class="needle"></span>
+      <span class="compass-n">N</span>
+    </div>
+    <span class="compass-center"></span>
+  </div>
+  <button class="tool-btn" id="rotR" aria-label="右にまわす">▶</button>
+</div>
+
+<button class="hud" id="bgmBtn" type="button" aria-pressed="true"
+        aria-label="BGMのオン・オフを切り替える">♪ BGM ON</button>
+
+<div class="hud" id="panel">
+  <p id="panelTitle">第1フェーズ「宿場町の時代」</p>
+  <p id="panelText">常磐線は南北から少し傾き、北は右上の方向です。水戸街道の松戸宿（旅籠・茶屋・商店）と、江戸川の矢切の渡し・水運からスタート。大きく跳ねているピンをタップすると5段階に進化します。目標に近づくと空の色が少しずつ変わり、次の時代が近づいてきます。</p>
+  <p id="panelNext"></p>
+  <p id="panelHint"></p>
+</div>
+
+<div id="calendarFlip" aria-hidden="true"></div>
+
+<div id="eventBanner" aria-live="polite">
+  <p id="eventKind"></p>
+  <p id="eventTitle"></p>
+  <p id="eventSub"></p>
+</div>
+
+<div id="titleScreen" role="dialog" aria-label="松戸まち育て タイトル画面">
+  <img id="titleLogo" src="./logo.webp"
+       alt="松戸まち育て（木造の松戸駅舎、江戸川の船、水戸街道の宿場町、野馬のロゴ）" />
+  <p id="titleSub">ピンをタップして進化させ、6つの歴史フェーズで松戸を育てよう</p>
+  <button id="startBtn" type="button">あそびはじめる</button>
+</div>
+
+<div id="complete">
+  <div class="card">
+    <h2>未来の松戸が完成！</h2>
+    <p id="completeText">すべてのピンが最終進化しました。</p>
+    <div class="btns">
+      <button class="big-btn" id="againBtn">もう一度つくる</button>
+      <button class="big-btn ghost" id="lookBtn">街をながめる</button>
+    </div>
+  </div>
+</div>
+
+<div id="err"></div>
+
+<script src="./library.js"></script>
+<script>
+(function(){
+"use strict";
+var errBox = document.getElementById('err');
+window.addEventListener('error', function(e){
+  errBox.style.display='block';
+  errBox.textContent = 'エラー: ' + (e.message||e.type);
+});
+var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ================= 歴史フェーズ =================
+   各ピンは5段階進化。caps[フェーズ-1] がその時代に進化できる上限。
+   時代の目標（caps に達したピンがそろう）を達成すると次の時代へ。 */
+var PHASES = [
+  { name:'宿場町の時代', short:'宿場町',
+    desc:'水戸街道の宿場・松戸宿では旅籠・茶屋・商店が増え、江戸川では矢切の渡しと河岸の水運で物資と商業が発展します。鮮魚街道でにぎわう街のはじまりです。',
+    sky:'linear-gradient(180deg,#f7c98b 0%,#f9e3bd 55%,#fdf0d5 100%)',
+    tint:'rgba(214,140,60,.15)', fog:0xf2dcae, sun:0xffd9a0, sunPos:[20,16,-14], hemi:0.85 },
+  { name:'明治の時代', short:'明治',
+    desc:'徳川昭武の戸定邸（1884年）、木造の松戸駅開業（1896年）、煉瓦三連アーチの小山樋門（1898年）。駅舎や街道は線路の向こう側、線路はその手前側を通ります。',
+    sky:'linear-gradient(180deg,#a8d8ea 0%,#d8f0e2 55%,#fdf0d5 100%)',
+    tint:'rgba(255,190,120,.07)', fog:0xd8ecd8, sun:0xfff0d0, sunPos:[16,26,-12], hemi:0.95 },
+  { name:'昭和のはじめ', short:'昭和',
+    desc:'競馬場跡にできた陸軍工兵学校（1919年）のある街に、市制施行（1943年）で松戸市が誕生します。マップが東へ広がります。',
+    sky:'linear-gradient(180deg,#9fb8cc 0%,#cfdde4 55%,#e8e4d2 100%)',
+    tint:'rgba(90,110,140,.10)', fog:0xc4d2da, sun:0xf2e8d8, sunPos:[12,28,-14], hemi:0.88 },
+  { name:'高度成長の時代', short:'高度成長',
+    desc:'新京成線が松戸まで全通（1955年）し、駅のまわりに住宅街が広がります。中央公園（1966年）や伊勢丹と回転レストラン（1974年）もでき、街がぐんぐん大きくなります。',
+    sky:'linear-gradient(180deg,#8fd4f2 0%,#c8f0dc 55%,#fff0c8 100%)',
+    tint:'rgba(255,170,60,.06)', fog:0xd0f0dc, sun:0xfff2d8, sunPos:[14,32,-14], hemi:1.0 },
+  { name:'今の松戸', short:'今',
+    desc:'武蔵野線と新松戸駅（1973年）が開業し、キテミテマツド（2019年）ができました。2025年4月に新京成線は京成松戸線へ改称済みです。市役所は現地建て替えの方針で、2027年からキテミテマツド中心の仮庁舎へ移る予定です。',
+    sky:'linear-gradient(180deg,#aee3f5 0%,#d8f3e8 55%,#fdf0d5 100%)',
+    tint:'rgba(120,200,230,.03)', fog:0xd8f3e8, sun:0xfff2d8, sunPos:[14,30,-14], hemi:0.95 },
+  { name:'未来の松戸', short:'未来',
+    desc:'相乗効果の集大成で開く未来。今の京成松戸線の上に空を走る乗り物が加わり、元の場所には15階建て新市役所の計画案が姿を現します。緑あふれる駅前と戸定邸が並ぶ街をつくりましょう。',
+    sky:'linear-gradient(180deg,#7fd8e8 0%,#b8f0dc 50%,#e8f8d8 100%)',
+    tint:'rgba(80,220,200,.10)', fog:0xc8f0e2, sun:0xe8fff2, sunPos:[10,34,-16], hemi:1.05 }
+];
+var FUTURE_SYNERGY_NEED = 14; /* 未来フェーズが開く相乗効果の数 */
+
+var POINTS = [
+  { id:'shukuba', name:'松戸宿', color:'#d98a4a', x:-5, z:-8.6, unlockPhase:1,
+    pinLabels:['水戸街道','松戸宿','松戸宿','商店街','未来の通り'],
+    anchorY:[3.0,3.8,4.4,7.4,8.6], caps:[3,3,4,4,4,5],
+    req:{3:{river:2},4:{station:3},5:{kitemite:4}}, pop:[0,500,900,1900,2700],
+    stages:[
+      {name:'水戸街道と茶屋', text:'水戸街道沿いに家と茶屋が並びはじめました。旅人が休んでいく道です。'},
+      {name:'松戸宿（本陣・旅籠・茶屋）', text:'本陣と旅籠、茶屋が並ぶ宿場町・松戸宿ができました。旅人が泊まり、休んでいきます。'},
+      {name:'旅籠・茶屋・商店の宿場', text:'銚子の鮮魚は布佐河岸から陸路の鮮魚街道で松戸河岸へ運ばれ、船で江戸へ。旅籠・茶屋・商店が増えて宿場は大にぎわいです。'},
+      {name:'駅前の商店街', text:'駅前に商店が増えて商店街に。のちに西口にはアーケード（1978〜2004年）もでき、雨の日でも買い物が楽しめました。'},
+      {name:'未来の宿場通り', text:'歴史ある通りに緑と太陽光パネル。昔の面影と未来が並ぶ通りになりました。'}]},
+  { id:'river', name:'江戸川', color:'#38b6b0', x:-12.6, z:-3, unlockPhase:1,
+    pinLabels:['矢切の渡し','河岸・水運','小山樋門','川と橋','未来の水辺'],
+    anchorY:[3.0,3.6,4.2,5.6,6.4], caps:[2,3,3,4,4,5],
+    req:{2:{shukuba:2},3:{station:2},4:{park:3},5:{park:4}}, pop:[0,400,800,1600,2200],
+    stages:[
+      {name:'矢切の渡し', text:'江戸時代初期から続く矢切の渡しは、柴又と下矢切を結ぶ渡し船です。松戸宿の近くには金町・松戸の渡しもありました。'},
+      {name:'河岸と水運の商業', text:'松戸河岸に蔵と船問屋が並び、鮮魚や物資が船と街道を行き交って商業が発展しました。'},
+      {name:'小山樋門（1898年）', text:'坂川へ江戸川の水が逆流するのを防ぐ、煉瓦造り三連アーチの小山樋門が完成。今は道路橋として使われる明治の土木遺産です。'},
+      {name:'葛飾橋と桜の遊歩道', text:'1911年に葛飾橋が架かり、渡し船でなくても江戸川を渡れるようになりました。川沿いの遊歩道は桜の季節ににぎわいます。'},
+      {name:'未来の水辺', text:'光るアーチ橋と水の庭園。江戸川は未来の松戸の憩いの場所になりました。'}]},
+  { id:'tojo', name:'戸定邸', color:'#8a6a4a', x:-7.8, z:7.6, unlockPhase:2,
+    anchorY:[4.2,4.6,5.0,5.6,6.4], caps:[0,2,2,3,4,5],
+    req:{2:{river:3},3:{park:2},4:{park:4},5:{station:5}}, pop:[0,300,600,1300,1800],
+    stages:[
+      {name:'戸定邸（1884年）', text:'水戸藩最後の藩主で徳川慶喜の弟・徳川昭武が建てた別邸、戸定邸が完成しました。'},
+      {name:'庭園のある暮らし', text:'1890年ごろに庭園も整えられ、美しい庭のあるお屋敷になりました。明治の暮らしが息づいています。'},
+      {name:'歴史を伝えるお屋敷', text:'時代が変わっても大切に守られ、松戸の歴史を伝えています。'},
+      {name:'戸定邸の公開（1991年）', text:'戸定が丘歴史公園と戸定歴史館が開き、戸定邸と庭園が公開されました。歴史を学ぶ見学者が訪れます。'},
+      {name:'戸定邸と未来の建物', text:'ガラスの未来パビリオンと並ぶ戸定邸。歴史と未来が一緒に見られます。'}]},
+  { id:'station', name:'駅', color:'#ff7d9c', x:0, z:-3.4, unlockPhase:2,
+    pinLabels:['松戸駅','松戸駅','松戸駅','駅ビル','未来の駅'],
+    anchorY:[3.8,4.6,6.2,9.4,10.4], caps:[0,2,3,3,4,5],
+    req:{3:{cityhall:2},4:{railway:3},5:{railway:5}}, pop:[0,900,1900,4200,5600],
+    stages:[
+      {name:'松戸駅開業（1896年）', text:'日本鉄道の駅として松戸駅が開業しました。駅舎は線路の向こう側にあり、線路はその手前側を通っています。'},
+      {name:'駅前の発展', text:'駅舎とホームが整い、駅前に少しずつ店が増えてきました。'},
+      {name:'東口ができた駅（1952年）', text:'東口が開設され、駅の両側から街へ出られるようになりました。松戸の顔としての駅が育っていきます。'},
+      {name:'新しい駅ビルが工事中', text:'1977年に駅ビル（アトレ松戸）が開業し、2025年に新京成線は京成松戸線になりました。今は茶色い縦パネルの新しい駅ビルが工事中で、2027年オープン予定です。'},
+      {name:'緑あふれる未来駅', text:'茶色い縦パネルの駅ビルにガラスのドームと屋上庭園。今の京成松戸線と空の鉄道が行き交う、緑あふれる未来の松戸駅です。'}]},
+  { id:'railway', name:'鉄道', color:'#4da3d8', x:-8, z:1.5, unlockPhase:2,
+    pinLabels:['鉄道','鉄道','新京成線','京成松戸線','空の鉄道'],
+    posByLevel:[[-8,1.5],[-8,1.5],[14,3.9],[18,4.4],[18,4.4]],
+    anchorY:[3.0,3.8,4.6,6.0,8.6], caps:[0,2,2,3,4,5],
+    req:{2:{station:2},3:{houses:3},4:{station:4},5:{station:4}}, pop:[0,1000,2100,3900,5400],
+    stages:[
+      {name:'単線の小さな汽車', text:'駅舎の南西側を、単線の線路に汽車がことこと走っています。電化はまだ先のことです。'},
+      {name:'複線化と長い列車（1912年）', text:'上野〜我孫子間が複線化され、線路が2本になって長い列車が行き交うようになりました。'},
+      {name:'新京成線が松戸まで全通（1955年）', text:'1947年に一部開業した新京成線が、1955年に松戸駅まで全通しました。ピンクの電車が右方向へ走り、行ける場所が増えました。'},
+      {name:'京成松戸線への改称（2025年）', text:'1973年に武蔵野線と新松戸駅が開業し、2025年4月に新京成線は「京成松戸線」へ改称されました。これは未来ではなく、今の松戸の姿です。'},
+      {name:'空の鉄道', text:'今の京成松戸線の上に、空のレールを走る未来鉄道が加わりました。改称ではなく、未来の新しい乗り物です。'}]},
+  { id:'houses', name:'住宅街', color:'#b48ce0', x:11, z:-8.6, unlockPhase:2,
+    pinLabels:['住宅街','住宅街','住宅街','タワー街','未来住宅'],
+    anchorY:[3.4,4.6,6.4,11.4,12.4], caps:[0,2,2,3,4,5],
+    req:{2:{railway:2},4:{park:3},5:{park:5}}, pop:[0,1400,3400,6400,8200],
+    stages:[
+      {name:'小さな家々', text:'駅の近くに、パステルカラーの小さな家が並びはじめました。'},
+      {name:'住宅地が広がる', text:'鉄道が便利になり、駅の近くに住む人が少しずつ増えてきました。'},
+      {name:'住宅街の広がり', text:'駅のまわりに住宅が増え、たくさんの家族が暮らす住宅街になりました。'},
+      {name:'タワーマンション群', text:'高いタワーがにょきにょき。屋上庭園からは江戸川が見えます。'},
+      {name:'緑の未来住宅', text:'木と太陽光パネルに囲まれた未来住宅。電気も食べ物も街でつくります。'}]},
+  { id:'park', name:'公園', color:'#5fbf77', x:11, z:7.2, unlockPhase:3,
+    pinLabels:['競馬場','工兵学校','中央公園','中央公園','未来公園'],
+    anchorY:[3.6,5.2,4.6,7.8,9.0], caps:[0,0,2,3,4,5],
+    req:{3:{tojo:3},4:{river:4},5:{river:4}}, pop:[0,400,900,1700,2400],
+    stages:[
+      {name:'松戸競馬場（1907年）', text:'相模台に松戸競馬場が開場しました。馬が元気に走っています。'},
+      {name:'陸軍工兵学校（1919年）', text:'競馬場が中山へ移り、跡地に陸軍工兵学校が開校しました。同じ場所が時代で変わります。'},
+      {name:'中央公園（1966年）', text:'工兵学校の跡は千葉大学工学部を経て、緑の中央公園になりました。門柱は今も残っています。'},
+      {name:'桜とテニスコートの中央公園', text:'桜やイチョウ、テニスコートのある中央公園。駅に近い松戸の憩いの場所です。'},
+      {name:'未来の緑公園', text:'光る木と緑のドームのある未来公園。街の真ん中の森になりました。'}]},
+  { id:'cityhall', name:'市役所', color:'#5b7a9e', x:22, z:7.2, unlockPhase:3,
+    pinLabels:['市役所','市役所','現地建て替え','仮庁舎','15階の新市役所'],
+    /* Lv.4だけキテミテマツドの隣の仮庁舎へ移り、Lv.5で元の場所へ戻る */
+    posByLevel:[[22,7.2],[22,7.2],[22,7.2],[-0.6,-15.6],[22,7.2]],
+    anchorY:[4.2,5.4,5.6,7.4,12.9], caps:[0,0,2,2,4,5],
+    req:{2:{houses:2},3:{houses:4},4:{kitemite:3},5:{kitemite:5}}, pop:[0,800,1700,2600,3400],
+    stages:[
+      {name:'市制施行（1943年）', text:'松戸町と馬橋村・高木村が合併し、松戸市が誕生しました！'},
+      {name:'松戸市役所', text:'住む人が増えた街を支える市役所。窓口はいつもにぎやかです。'},
+      {name:'現地建て替えの方針', text:'2025年6月に移転建て替えの考え方は白紙撤回され、2026年3月に現市役所敷地での建て替えが提案されました。同年7月に現地建て替えの基本計画が諮問され、詳細は検討中です。'},
+      {name:'キテミテ中心の仮庁舎（予定）', text:'建て替えの間、2027年1月からキテミテマツドと隣の松戸ビルなど、駅周辺の4つの建物へ分かれて仮移転する予定です。ゲームではキテミテの隣に代表して置いています。'},
+      {name:'元の場所に15階建て新市役所（計画案）', text:'仮庁舎のあと、元の市役所敷地へ戻る計画です。比較検討案では地上15階・高さ約70mで、基本計画で詳細を検討中です。未来フェーズでは、その計画案の姿を見せています。'}]},
+  { id:'kitemite', name:'キテミテマツド', color:'#e86a92', x:-7.8, z:-16.4, unlockPhase:4,
+    pinLabels:['伊勢丹','回転レストラン','キテミテマツド','キテミテマツド','未来の拠点'],
+    anchorY:[8.6,9.4,7.2,9.2,10.4], caps:[0,0,0,2,4,5],
+    /* Lv.2は第4フェーズの目標。駅の上限は第4フェーズでLv.3のため、
+       条件は到達できるstation:3にする（station:4だと行き詰まる） */
+    req:{2:{station:3},4:{cityhall:3},5:{station:5}}, pop:[0,1500,3400,5000,6400],
+    stages:[
+      {name:'伊勢丹と回転レストラン（1974年）', text:'松戸駅西口に伊勢丹松戸店と松戸ビルヂングができ、最上階にはゆっくり回る回転レストランがありました。'},
+      {name:'にぎわう回転レストラン', text:'展望レストランは大人気。夜は明かりがきらきら光ります。'},
+      {name:'キテミテマツド開業（2019年）', text:'2018年に閉店した伊勢丹松戸店の跡に、キテミテマツドが開業しました。となりには回転レストランのあった松戸ビルヂングがあります。'},
+      {name:'にぎわいの商業拠点', text:'スーパーや本屋などが入る商業施設として、駅西口のにぎわいを支えています。'},
+      {name:'未来の商業・緑の拠点', text:'屋上は緑の庭園、空の乗り物の発着場も。未来の松戸の中心です。'}]}
+];
+/* 相乗効果：2つの場所の進化がそろうと発生する */
+var SYNERGIES = [
+  { id:'sengyo', name:'鮮魚街道', need:{shukuba:2, river:2}, bonus:500, color:0x38b6b0,
+    text:'銚子の鮮魚は布佐河岸から陸路で松戸河岸へ運ばれ、船で江戸へ向かいました。松戸は鮮魚輸送の中継地です。' },
+  { id:'shukubaNigiwai', name:'宿場のにぎわい', need:{shukuba:3, river:2}, bonus:600, color:0xd98a4a,
+    text:'水戸街道と江戸川の水運、鮮魚街道が交わる松戸宿。旅籠・茶屋・商店に旅人と商人が集まります。' },
+  { id:'meiji', name:'明治の松戸', need:{tojo:2, station:2}, bonus:700, color:0x8a6a4a,
+    text:'戸定邸と松戸駅。明治の松戸は、歴史と鉄道の街になりました。' },
+  { id:'ekiRessha', name:'駅と列車', need:{station:2, railway:2}, bonus:700, color:0x4da3d8,
+    text:'駅舎の手前側を長い列車が行き交い、向こう側の駅前がにぎやかになりました。' },
+  { id:'koyama', name:'小山樋門と戸定邸', need:{river:3, tojo:2}, bonus:700, color:0xc98d5f,
+    text:'煉瓦の小山樋門と戸定邸。明治の遺産が今に残る街になりました。' },
+  { id:'sumitai', name:'住みたい街', need:{railway:2, houses:2}, bonus:800, color:0xb48ce0,
+    text:'便利な鉄道と住宅地で、「松戸に住みたい！」という人がさらに増えました。' },
+  { id:'shisei', name:'市制と商店街', need:{cityhall:2, shukuba:4}, bonus:800, color:0xffb84d,
+    text:'松戸市が誕生し、宿場の通りは商店街に。街の中心が育っています。' },
+  { id:'kurashi', name:'暮らしを支える市役所', need:{cityhall:2, houses:2}, bonus:800, color:0x5b7a9e,
+    text:'住む人が増えた街を、市役所のサービスが支えています。' },
+  { id:'shinkeisei', name:'新京成と住宅街', need:{railway:3, houses:3}, bonus:1000, color:0xff9db4,
+    text:'右方向へ伸びる新京成線と駅まわりの住宅街で、松戸は大きな住宅都市になりました。' },
+  { id:'kaiten', name:'回転レストランと駅', need:{kitemite:2, station:4}, bonus:1000, color:0xf2a007,
+    text:'駅ビルと伊勢丹、回転レストラン。松戸駅西口は休日のお出かけ先としてにぎわいました。' },
+  { id:'chuoKoen', name:'中央公園と戸定邸', need:{park:3, tojo:3}, bonus:900, color:0x5fbf77,
+    text:'中央公園の緑と戸定邸の庭園。松戸は緑と歴史の街になりました。' },
+  { id:'hashiKoen', name:'橋と公園', need:{river:4, park:3}, bonus:900, color:0x38b6b0,
+    text:'江戸川の葛飾橋と遊歩道、中央公園がつながって、水と緑の散歩道になりました。' },
+  { id:'kitemiteEkimae', name:'キテミテと駅前', need:{kitemite:3, station:4}, bonus:1100, color:0xe86a92,
+    text:'駅ビルとキテミテマツドで、松戸は買い物の街として知られるようになりました。' },
+  { id:'tojoKanko', name:'戸定邸の観光', need:{tojo:4, park:4}, bonus:1000, color:0xffb7cd,
+    text:'戸定邸の公開と中央公園の桜で、松戸は歴史と桜の名所になりました。' },
+  { id:'kokaTower', name:'武蔵野線とタワー', need:{railway:4, houses:4}, bonus:1100, color:0xffd66e,
+    text:'武蔵野線と京成松戸線、タワーマンションで、通勤らくらくの街になりました。' },
+  { id:'shinCenter', name:'キテミテと仮庁舎', need:{cityhall:4, kitemite:4}, bonus:1100, color:0xffd66e,
+    text:'2027年からキテミテマツドと隣の松戸ビルなどを中心に仮庁舎が開く予定です。駅西口は買い物と手続きの中心になります。' },
+  { id:'soraMachi', name:'空の鉄道と緑の駅', need:{railway:5, station:5}, bonus:1400, color:0x2fbfae,
+    text:'今の京成松戸線に空を走る未来鉄道が加わり、緑あふれる駅とつながりました。未来の松戸の玄関口です。' },
+  { id:'tojoMirai', name:'戸定邸と未来の街', need:{tojo:5, station:5}, bonus:1400, color:0xffb7cd,
+    text:'戸定邸と未来の建物が並ぶ街。歴史を大切にする未来になりました。' },
+  { id:'miraiMizu', name:'未来の水と緑', need:{river:5, park:5}, bonus:1300, color:0x5fbf77,
+    text:'未来の水辺と緑公園がつながり、街全体が大きな庭になりました。' },
+  { id:'miraiCenter', name:'元の場所の新市役所', need:{cityhall:5, kitemite:5}, bonus:1400, color:0xb48ce0,
+    text:'仮庁舎から元の場所へ戻る15階建て新市役所の計画案と、未来の商業拠点がつながりました。' }
+];
+
+var levels = {}, discovered = {}, revealed = {};
+var currentPhase = 1;
+POINTS.forEach(function(p){
+  levels[p.id]=1;
+  revealed[p.id] = p.unlockPhase<=1; /* 最初は松戸宿と江戸川の2ピンだけ */
+});
+function capOf(p){ return p.caps[currentPhase-1]; }
+function pointById(id){ for(var i=0;i<POINTS.length;i++) if(POINTS[i].id===id) return POINTS[i]; }
+function missingReq(p){
+  var out=[];
+  var req=p.req && p.req[levels[p.id]+1];
+  if(req){
+    for(var k in req){
+      if(levels[k]<req[k]) out.push({id:k,need:req[k]});
+    }
+  }
+  return out;
+}
+function canEvolve(p){
+  return revealed[p.id] && levels[p.id]<5 && levels[p.id]<capOf(p) && missingReq(p).length===0;
+}
+function pinLabelOf(p){
+  return p.pinLabels ? p.pinLabels[levels[p.id]-1] : p.name;
+}
+function posOf(p){
+  if(p.posByLevel){
+    var q=p.posByLevel[levels[p.id]-1];
+    return {x:q[0],z:q[1]};
+  }
+  return {x:p.x,z:p.z};
+}
+/* その時代の目標：上限まで育てるピン */
+function phaseGoals(phase){
+  var goals=[];
+  POINTS.forEach(function(p){
+    var cap=p.caps[phase-1];
+    var prevCap=phase>1 ? p.caps[phase-2] : 1;
+    if(cap>prevCap) goals.push({point:p,level:cap});
+  });
+  return goals;
+}
+function phaseGoalsMet(phase){
+  return phaseGoals(phase).every(function(g){ return levels[g.point.id]>=g.level; });
+}
+
+
+/* ================= Three.js 基本 ================= */
+var container = document.getElementById('scene');
+var renderer = new THREE.WebGLRenderer({
+  antialias:true, alpha:true, stencil:false, powerPreference:'high-performance'
+});
+/* 解像度は見た目を保ちつつ上限を付け、重い端末では後で自動的に少し下げる */
+var coarsePointer = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+function maxPixelRatio(){
+  return Math.min(window.devicePixelRatio||1, coarsePointer ? 1.8 : 2);
+}
+var currentPixelRatio = maxPixelRatio();
+var pixelRatioLevel = 0;
+renderer.setPixelRatio(currentPixelRatio);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFShadowMap;
+/* 影は毎フレームではなく1フレームおきに更新する（動く影も十分滑らか） */
+renderer.shadowMap.autoUpdate = false;
+renderer.shadowMap.needsUpdate = true;
+var shadowDirty = true;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.12;
+container.appendChild(renderer.domElement);
+
+var scene = new THREE.Scene();
+/* 霧は使わない：マップが広がっても街がはっきり見えるようにする */
+scene.fog = null;
+var camera = new THREE.PerspectiveCamera(40, 1, 0.1, 320);
+
+var hemi = new THREE.HemisphereLight(0xeaf7ff, 0x9fd08a, 0.85);
+scene.add(hemi);
+var sun = new THREE.DirectionalLight(0xffd9a0, 2.1);
+sun.position.set(26, 16, 10);
+sun.castShadow = true;
+/* スマホでは影の解像度を適正化し、その分、影の範囲を街に合わせて絞る */
+var shadowMapSize = (coarsePointer || Math.min(window.innerWidth,window.innerHeight)<700) ? 1536 : 2048;
+sun.shadow.mapSize.set(shadowMapSize,shadowMapSize);
+sun.shadow.camera.near=1; sun.shadow.camera.far=110; sun.shadow.bias=-0.0004;
+scene.add(sun);
+scene.add(sun.target);
+var shadowCenter = new THREE.Vector3(0,0,0);
+var shadowBoundsKey = '';
+function updateShadowBounds(){
+  var exp = (typeof expansionPhase==='number') ? expansionPhase : 0;
+  var north = (typeof northPhase==='number') ? northPhase : 0;
+  var key = exp+'/'+north;
+  if(key===shadowBoundsKey) return;
+  shadowBoundsKey = key;
+  if(exp>=2) shadowCenter.set(9.25,0,north?-2.5:-1);
+  else if(exp===1) shadowCenter.set(5,0,north?-2.5:0);
+  else shadowCenter.set(0,0,north?-2.5:0);
+  var radius = exp>=2 ? 36 : (exp===1 ? 31 : 26);
+  if(north) radius += 2;
+  sun.target.position.copy(shadowCenter);
+  sun.shadow.camera.left=-radius; sun.shadow.camera.right=radius;
+  sun.shadow.camera.top=radius; sun.shadow.camera.bottom=-radius;
+  sun.shadow.camera.updateProjectionMatrix();
+  if(typeof atmo!=='undefined' && atmo.cur){
+    sun.position.set(shadowCenter.x+atmo.cur.sunPos[0],atmo.cur.sunPos[1],
+      shadowCenter.z+atmo.cur.sunPos[2]);
+  }
+  shadowDirty = true;
+}
+var fill = new THREE.DirectionalLight(0xbfe3ff, 0.45);
+fill.position.set(-16, 14, -10);
+scene.add(fill);
+
+/* ================= ヘルパー =================
+   同じ形・同じ色の部品はジオメトリ／マテリアル／テクスチャを共有し、
+   静的な部品はマテリアルごとに1つのメッシュへ統合する。
+   後半フェーズでも描画回数が増えすぎないようにするための軽量化。 */
+var matCache = {};
+var geometryCache = {}, sharedMaterialCache = {}, textureCache = {};
+var sharedGeometries = new WeakSet(), sharedMaterials = new WeakSet(), sharedTextures = new WeakSet();
+function cachedGeometry(key, create){
+  if(!geometryCache[key]){
+    geometryCache[key] = create();
+    sharedGeometries.add(geometryCache[key]);
+  }
+  return geometryCache[key];
+}
+function cachedMaterial(key, create){
+  if(!sharedMaterialCache[key]){
+    sharedMaterialCache[key] = create();
+    sharedMaterials.add(sharedMaterialCache[key]);
+  }
+  return sharedMaterialCache[key];
+}
+function cachedTexture(key, create){
+  if(!textureCache[key]){
+    textureCache[key] = create();
+    sharedTextures.add(textureCache[key]);
+  }
+  return textureCache[key];
+}
+function mat(color, rough){
+  var key = color+'/'+(rough||0.85);
+  if(!matCache[key]){
+    matCache[key] = new THREE.MeshStandardMaterial({color:color, roughness:rough||0.85, metalness:0});
+    sharedMaterials.add(matCache[key]);
+  }
+  return matCache[key];
+}
+/* 進化で作り直すときに、古いGPUリソースを残さない */
+function disposeObject(root){
+  if(!root) return;
+  root.traverse(function(o){
+    if(o.geometry && !sharedGeometries.has(o.geometry)) o.geometry.dispose();
+    if(o.material){
+      var ms = Array.isArray(o.material) ? o.material : [o.material];
+      ms.forEach(function(m){
+        if(!m || sharedMaterials.has(m)) return;
+        if(m.map && !sharedTextures.has(m.map)) m.map.dispose();
+        m.dispose();
+      });
+    }
+  });
+}
+/* 静的なメッシュを、同じマテリアル・同じ影設定ごとに統合する。
+   動く部分（観覧車、回転レストランなど）は userData.noMerge で除外し、
+   表示を切り替える部分（地上／高架の線路）は mergeBoundary の内側で統合する。 */
+function mergeStaticMeshes(root, opts){
+  opts = opts || {};
+  root.updateMatrixWorld(true);
+  var buckets = [], bucketByKey = {}, meshes = [];
+  root.traverse(function(o){
+    if(o!==root && o.isMesh && !o.isInstancedMesh) meshes.push(o);
+  });
+  meshes.forEach(function(mesh){
+    if(!mesh.visible || Array.isArray(mesh.material)) return;
+    var boundary = root, o = mesh;
+    while(o && o!==root){
+      if(o.userData.noMerge) return;
+      if(o.userData.mergeBoundary) boundary = o;
+      o = o.parent;
+    }
+    var material = mesh.material;
+    if(material.transparent && !opts.allowTransparent) return;
+    var key = boundary.uuid+'|'+material.uuid+'|'+(mesh.castShadow?1:0)+'|'+
+      (mesh.receiveShadow?1:0)+'|'+mesh.renderOrder;
+    var bucket = bucketByKey[key];
+    if(!bucket){
+      bucket = {boundary:boundary, material:material, castShadow:mesh.castShadow,
+        receiveShadow:mesh.receiveShadow, renderOrder:mesh.renderOrder, parts:[], meshes:[]};
+      bucketByKey[key] = bucket;
+      buckets.push(bucket);
+    }
+    var geo = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry.clone();
+    var m = new THREE.Matrix4().copy(boundary.matrixWorld).invert().multiply(mesh.matrixWorld);
+    geo.applyMatrix4(m);
+    bucket.parts.push(geo);
+    bucket.meshes.push(mesh);
+  });
+  buckets.forEach(function(bucket){
+    if(bucket.parts.length<2){
+      bucket.parts.forEach(function(geo){ geo.dispose(); });
+      return;
+    }
+    var total = 0;
+    bucket.parts.forEach(function(geo){
+      if(!geo.attributes.normal) geo.computeVertexNormals();
+      total += geo.attributes.position.count;
+    });
+    var pos = new Float32Array(total*3), nor = new Float32Array(total*3), uv = new Float32Array(total*2);
+    var offset = 0;
+    bucket.parts.forEach(function(geo){
+      var count = geo.attributes.position.count;
+      pos.set(geo.attributes.position.array, offset*3);
+      nor.set(geo.attributes.normal.array, offset*3);
+      if(geo.attributes.uv) uv.set(geo.attributes.uv.array, offset*2);
+      offset += count;
+    });
+    var merged = new THREE.BufferGeometry();
+    merged.setAttribute('position', new THREE.BufferAttribute(pos,3));
+    merged.setAttribute('normal', new THREE.BufferAttribute(nor,3));
+    merged.setAttribute('uv', new THREE.BufferAttribute(uv,2));
+    merged.computeBoundingSphere();
+    var mesh = new THREE.Mesh(merged, bucket.material);
+    mesh.castShadow = bucket.castShadow;
+    mesh.receiveShadow = bucket.receiveShadow;
+    mesh.renderOrder = bucket.renderOrder;
+    bucket.meshes.forEach(function(old){
+      if(old.parent) old.parent.remove(old);
+      if(!sharedGeometries.has(old.geometry)) old.geometry.dispose();
+    });
+    bucket.parts.forEach(function(geo){ geo.dispose(); });
+    bucket.boundary.add(mesh);
+  });
+}
+function box(parent,w,h,d,color,x,y,z,ry){
+  var m = new THREE.Mesh(cachedGeometry('box|'+w+'|'+h+'|'+d,function(){ return new THREE.BoxGeometry(w,h,d); }), mat(color));
+  m.position.set(x,y,z); if(ry) m.rotation.y=ry;
+  m.castShadow=true; m.receiveShadow=true; parent.add(m); return m;
+}
+function cyl(parent,rt,rb,h,color,x,y,z,seg){
+  var segN=seg||16;
+  var m = new THREE.Mesh(cachedGeometry('cyl|'+rt+'|'+rb+'|'+h+'|'+segN,function(){ return new THREE.CylinderGeometry(rt,rb,h,segN); }), mat(color));
+  m.position.set(x,y,z); m.castShadow=true; m.receiveShadow=true; parent.add(m); return m;
+}
+function sph(parent,r,color,x,y,z){
+  var m = new THREE.Mesh(cachedGeometry('sph|'+r,function(){ return new THREE.SphereGeometry(r,16,12); }), mat(color,0.9));
+  m.position.set(x,y,z); m.castShadow=true; parent.add(m); return m;
+}
+function cone(parent,r,h,color,x,y,z,seg){
+  var segN=seg||16;
+  var m = new THREE.Mesh(cachedGeometry('cone|'+r+'|'+h+'|'+segN,function(){ return new THREE.ConeGeometry(r,h,segN); }), mat(color));
+  m.position.set(x,y,z); m.castShadow=true; parent.add(m); return m;
+}
+function gable(parent,w,h,d,color,x,y,z,ry){
+  var g = cachedGeometry('gable|'+w+'|'+h+'|'+d,function(){
+    var s = new THREE.Shape();
+    s.moveTo(-w/2,0); s.lineTo(w/2,0); s.lineTo(0,h); s.closePath();
+    var geo = new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:false});
+    geo.translate(0,0,-d/2);
+    return geo;
+  });
+  var m = new THREE.Mesh(g, mat(color));
+  m.position.set(x,y,z); if(ry) m.rotation.y=ry;
+  m.castShadow=true; m.receiveShadow=true; parent.add(m); return m;
+}
+function signTexture(text,bg,fg){
+  return cachedTexture('sign|'+text+'|'+bg+'|'+fg,function(){
+  var c=document.createElement('canvas'); c.width=512; c.height=160;
+  var ctx=c.getContext('2d');
+  ctx.fillStyle=bg; ctx.fillRect(0,0,512,160);
+  ctx.strokeStyle=fg; ctx.lineWidth=10; ctx.strokeRect(10,10,492,140);
+  ctx.fillStyle=fg;
+  var fs=Math.min(84,Math.floor(440/Math.max(1,text.length)));
+  ctx.font='800 '+fs+'px "M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif';
+  ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText(text,256,86);
+  var t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace;
+  t.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
+  return t;
+  });
+}
+function sign(parent,text,bg,fg,w,h,x,y,z,ry){
+  var m=new THREE.Mesh(
+    cachedGeometry('plane|'+w+'|'+h,function(){ return new THREE.PlaneGeometry(w,h); }),
+    cachedMaterial('signMat|'+text+'|'+bg+'|'+fg,function(){
+      return new THREE.MeshStandardMaterial({map:signTexture(text,bg,fg),roughness:0.7});
+    }));
+  m.position.set(x,y,z); if(ry) m.rotation.y=ry; parent.add(m); return m;
+}
+function buildingTexture(base,win,cols,rows){
+  return cachedTexture('building|'+base+'|'+win+'|'+cols+'|'+rows,function(){
+  var c=document.createElement('canvas'); c.width=256; c.height=512;
+  var ctx=c.getContext('2d');
+  ctx.fillStyle=base; ctx.fillRect(0,0,256,512);
+  var cw=256/cols, ch=512/rows;
+  for(var i=0;i<cols;i++) for(var j=0;j<rows;j++){
+    ctx.fillStyle = (Math.random()<0.16) ? '#ffe9a8' : win;
+    ctx.beginPath();
+    var x=i*cw+cw*0.22, y=j*ch+ch*0.2, w=cw*0.56, h=ch*0.55, r=6;
+    ctx.roundRect(x,y,w,h,r); ctx.fill();
+  }
+  var t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace;
+  t.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
+  return t;
+  });
+}
+function tower(parent,w,h,d,base,win,cols,rows,x,z){
+  /* 上面は白い屋根の板で覆われるため、1つのマテリアルで描ける */
+  var side=cachedMaterial('towerMat|'+base+'|'+win+'|'+cols+'|'+rows,function(){
+    return new THREE.MeshStandardMaterial({map:buildingTexture(base,win,cols,rows),roughness:0.75});
+  });
+  var m=new THREE.Mesh(
+    cachedGeometry('box|'+w+'|'+h+'|'+d,function(){ return new THREE.BoxGeometry(w,h,d); }),side);
+  m.position.set(x,h/2,z); m.castShadow=true; m.receiveShadow=true; parent.add(m);
+  box(parent,w+0.25,0.28,d+0.25,0xffffff,x,h+0.12,z);
+  return m;
+}
+function tree(parent,x,z,s,kind){
+  var g=new THREE.Group(); g.position.set(x,0,z); g.scale.setScalar(s||1); parent.add(g);
+  cyl(g,0.13,0.18,0.9,0x9a6b4f,0,0.45,0,10);
+  var c1,c2;
+  if(kind===true||kind==='pink'){ c1=0xffb7cd; c2=0xffc9da; }
+  else if(kind==='mint'){ c1=0x7fe8c8; c2=0xb8f4dc; }
+  else { c1=0x6fc47e; c2=0x8fd694; }
+  sph(g,0.85,c1,0,1.55,0); sph(g,0.6,c2,0.5,1.15,0.25); sph(g,0.55,c2,-0.5,1.2,-0.2);
+  return g;
+}
+function lamp(parent,x,z){
+  cyl(parent,0.06,0.06,1.7,0x7a8a80,x,0.85,z,8);
+  var bulb=sph(parent,0.17,0xfff3b0,x,1.8,z);
+  bulb.material=cachedMaterial('lampBulb',function(){
+    return new THREE.MeshStandardMaterial({color:0xfff3b0,emissive:0xffdf80,emissiveIntensity:0.55,roughness:0.4});
+  });
+}
+function bench(parent,x,z,ry){
+  var g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=ry||0; parent.add(g);
+  box(g,1.1,0.09,0.4,0xc98d5f,0,0.42,0);
+  box(g,1.1,0.35,0.08,0xc98d5f,0,0.72,-0.2);
+  box(g,0.09,0.42,0.36,0x8a6a4a,-0.45,0.21,0);
+  box(g,0.09,0.42,0.36,0x8a6a4a,0.45,0.21,0);
+}
+function house(parent,x,z,wall,roof,s,ry){
+  var g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=ry||0; g.scale.setScalar(s||1); parent.add(g);
+  box(g,2.2,1.5,1.9,wall,0,0.75,0);
+  gable(g,2.6,1.0,2.3,roof,0,1.5,0);
+  box(g,0.5,0.9,0.08,0x8a5a3b,0,0.45,0.98);
+  box(g,0.55,0.55,0.06,0xbfe8f5,-0.65,0.95,0.97);
+  box(g,0.55,0.55,0.06,0xbfe8f5,0.65,0.95,0.97);
+  return g;
+}
+/* 未来の小物：太陽光パネルと光る輪 */
+function solarPanel(parent,x,y,z,ry){
+  var p=box(parent,1.5,0.08,1.0,0x3f6d9e,x,y,z,ry||0);
+  p.rotation.x=-0.42; return p;
+}
+function glowRing(parent,x,y,z,r,color){
+  var ringColor=color||0x7fe8c8;
+  var m=new THREE.Mesh(
+    cachedGeometry('glowRing|'+r,function(){ return new THREE.TorusGeometry(r,0.07,8,28); }),
+    cachedMaterial('glowMat|'+ringColor,function(){
+      return new THREE.MeshBasicMaterial({color:ringColor,transparent:true,opacity:0.85});
+    }));
+  m.position.set(x,y,z); m.rotation.x=Math.PI/2; parent.add(m); return m;
+}
+
+/* ================= 島・地形 =================
+   常磐線は南北から少し時計回りに傾き、ゲームは西から東を向いた状態。
+   北は右寄りの右上方向。駅舎・街道・松戸宿は線路の向こう側（上）、線路は手前側（下）を通る。
+   戸定邸は駅の左下、旧市役所は駅の右下。 */
+var TRACK_Z1=0.7, TRACK_Z2=2.3, TRACK_ZMID=1.5;
+var mainRoad=null, mainRoadDashMesh=null;
+var clouds=[];
+var world = new THREE.Group(); scene.add(world);
+(function buildIsland(){
+  var g=new THREE.Group(); world.add(g);
+  box(g,34,4.4,24,0xd9a066,0,-2.2,0);
+  box(g,34.15,0.7,24.15,0xc98d5f,0,-1.5,0);
+  box(g,34.15,0.6,24.15,0xb57a4e,0,-3.1,0);
+  box(g,34,0.35,24,0x9ede8f,0,-0.17,0);
+  /* 江戸川（西） */
+  var river=box(g,5.6,0.22,24,0x63c7e8,-14.2,0.02,0);
+  river.material=cachedMaterial('river',function(){
+    return new THREE.MeshStandardMaterial({color:0x63c7e8,roughness:0.25,metalness:0.05});
+  });
+  box(g,0.7,0.3,24,0xf0dfae,-11.15,0.05,0);
+  /* 線路の南西側の土手と木々 */
+  box(g,34,0.5,1.6,0x8fdc7e,0,0.1,4.1);
+  [-15,-11,-4,3,8,13,16].forEach(function(x,i){ tree(g,x,4.2,0.95+(i%3)*0.12,i%3===0); });
+  /* 駅前広場（駅舎の向こう側） */
+  box(g,10.5,0.08,3.4,0xf6ead2,0,0.04,-6.1);
+  /* メイン道路（宿場町・明治は土の街道、昭和から舗装道路） */
+  mainRoad=box(g,28.5,0.1,2.3,0xd9c49a,2.8,0.05,-5.6);
+  mainRoad.material=cachedMaterial('mainRoad',function(){
+    return new THREE.MeshStandardMaterial({color:0xd9c49a,roughness:0.95});
+  });
+  mainRoad.userData.noMerge=true; /* 舗装の進み具合で色が変わる */
+  /* 中央線は15個の部品ではなく、統合した1つのメッシュにする */
+  var dashGroup=new THREE.Group(); g.add(dashGroup);
+  var dashMaterial=cachedMaterial('mainRoadDash',function(){
+    return new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:0,roughness:0.8});
+  });
+  for(var x=-10.5;x<16.5;x+=1.8){
+    var dash=box(dashGroup,0.9,0.04,0.16,0xffffff,x,0.12,-5.6);
+    dash.material=dashMaterial;
+  }
+  mergeStaticMeshes(dashGroup,{allowTransparent:true});
+  mainRoadDashMesh=dashGroup.children[0];
+  g.add(mainRoadDashMesh);
+  g.remove(dashGroup);
+  mainRoadDashMesh.visible=false;
+  mainRoadDashMesh.userData.noMerge=true;
+  box(g,28.5,0.12,0.35,0xf2e3c2,2.8,0.06,-6.9);
+  box(g,28.5,0.12,0.35,0xf2e3c2,2.8,0.06,-4.3);
+  /* まだ何もない土地の景色（田んぼと木） */
+  box(g,9.5,0.06,4.6,0xb8e6c8,11,0.03,-8.6);
+  for(var fx=7.2;fx<15.4;fx+=1.35) box(g,0.16,0.09,4.4,0x8fd694,fx,0.07,-8.6);
+  box(g,9.5,0.06,6.4,0xa9e69b,11,0.03,7.2);
+  tree(g,6.4,5.2,1.15,false); tree(g,15.6,-1.4,1.05,true); tree(g,15.8,4.2,1.0,false);
+  tree(g,-10.4,4.4,1.1,false); tree(g,-6.4,-4.6,0.95,true);
+  house(g,-10.2,-10.4,0xfff1d6,0xe88ca0,0.85,0.2);
+  [[-1.5,-10.9],[5.1,-10.8],[6.2,-4.4],[-10.6,10.6]].forEach(function(p,i){
+    tree(g,p[0],p[1],1+((i*37)%40)/100,i%2===0);
+  });
+  lamp(g,-4.6,-4.6); lamp(g,4.6,-4.6); lamp(g,-9.8,-4.25); lamp(g,15.8,-4.25);
+  mergeStaticMeshes(g); /* 島の静的な部品をマテリアルごとに統合 */
+  /* 雲と太陽 */
+  var cloudMaterial=cachedMaterial('cloud',function(){
+    return new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,transparent:true,opacity:0.92});
+  });
+  for(var i=0;i<6;i++){
+    var cl=new THREE.Group();
+    [[0,0,0,1.5],[1.4,-0.15,0.2,1.05],[-1.4,-0.2,0,1.0],[0.5,0.4,-0.3,0.95]].forEach(function(s){
+      var m=new THREE.Mesh(cachedGeometry('cloudSph|'+s[3],function(){
+        return new THREE.SphereGeometry(s[3],16,12);
+      }),cloudMaterial);
+      m.position.set(s[0],s[1],s[2]); m.scale.y=0.62; cl.add(m);
+    });
+    mergeStaticMeshes(cl,{allowTransparent:true});
+    cl.position.set(-24+i*10+Math.random()*3, 14+Math.random()*4, -15+Math.random()*10);
+    scene.add(cl); clouds.push(cl);
+  }
+  var sunBall=sph(scene,1.7,0xffdf7e,24,17,-26);
+  sunBall.material=cachedMaterial('sunBall',function(){
+    return new THREE.MeshBasicMaterial({color:0xffdf7e});
+  });
+  sunBall.castShadow=false;
+})();
+
+/* ================= マップ拡張エリア ================= */
+function railSegment(g,x1,x2){
+  var len=x2-x1, cx=(x1+x2)/2;
+  var ground=new THREE.Group(); ground.userData.mergeBoundary=true; g.add(ground);
+  box(ground,len,0.16,3.6,0xd8cdb4,cx,0.08,TRACK_ZMID);
+  for(var x=x1+0.4;x<x2;x+=0.85){
+    box(ground,0.5,0.12,1.5,0xa97c50,x,0.22,TRACK_Z1);
+    box(ground,0.5,0.12,1.5,0xa97c50,x,0.22,TRACK_Z2);
+  }
+  [TRACK_Z1-0.45,TRACK_Z1+0.45,TRACK_Z2-0.45,TRACK_Z2+0.45].forEach(function(z){
+    box(ground,len,0.14,0.14,0xb9c4cc,cx,0.34,z);
+  });
+  var elevated=new THREE.Group(); elevated.userData.mergeBoundary=true; g.add(elevated);
+  box(elevated,len,0.45,4.0,0xe6ddcb,cx,2.35,TRACK_ZMID);
+  box(elevated,len,0.5,0.25,0xffc9da,cx,2.85,TRACK_ZMID-1.95);
+  box(elevated,len,0.5,0.25,0xffc9da,cx,2.85,TRACK_ZMID+1.95);
+  for(var px=x1+1.2;px<x2;px+=4.0){
+    box(elevated,0.8,2.2,0.8,0xcbbfa5,px,1.1,TRACK_Z1);
+    box(elevated,0.8,2.2,0.8,0xcbbfa5,px,1.1,TRACK_Z2);
+  }
+  [TRACK_Z1-0.45,TRACK_Z1+0.45,TRACK_Z2-0.45,TRACK_Z2+0.45].forEach(function(z){
+    box(elevated,len,0.14,0.14,0xb9c4cc,cx,2.76,z);
+  });
+  g.userData.groundRail=ground;
+  g.userData.elevatedRail=elevated;
+}
+function roadSegment(g,x1,x2){
+  var len=x2-x1, cx=(x1+x2)/2;
+  box(g,len,0.1,2.3,0x9aa5b1,cx,0.05,-5.6);
+  for(var x=x1+0.6;x<x2;x+=1.8) box(g,0.9,0.04,0.16,0xffffff,x,0.12,-5.6);
+  box(g,len,0.12,0.35,0xf2e3c2,cx,0.06,-6.9);
+  box(g,len,0.12,0.35,0xf2e3c2,cx,0.06,-4.3);
+}
+function landBase(g,cx,w){
+  box(g,w,4.4,24,0xd9a066,cx,-2.2,0);
+  box(g,w+0.15,0.7,24.15,0xc98d5f,cx,-1.5,0);
+  box(g,w+0.15,0.6,24.15,0xb57a4e,cx,-3.1,0);
+  box(g,w,0.35,24,0x9ede8f,cx,-0.17,0);
+  box(g,w,0.5,1.6,0x8fdc7e,cx,0.1,4.1);
+}
+var expansionLands=[];
+(function buildExpansions(){
+  /* 拡張1（昭和のはじめ）：旧市役所（右下）のエリア x17〜27 */
+  var g1=new THREE.Group(); world.add(g1);
+  landBase(g1,22,10);
+  box(g1,9,0.07,6.2,0xe8f0e4,22,0.04,7.2);
+  box(g1,9,0.07,6.2,0xe2f4e4,22,0.04,-8.6);
+  tree(g1,19.2,-9.6,1.15,true); tree(g1,22,-7.4,1.0,false); tree(g1,24.8,-9.6,1.15,true);
+  bench(g1,20.6,-8.6,0); bench(g1,23.4,-8.6,0); lamp(g1,22,-10.2);
+  roadSegment(g1,17,27);
+  railSegment(g1,17,27);
+  tree(g1,18.2,4.2,1.1,true); tree(g1,26,4.2,1.0,false);
+  tree(g1,18.4,-10.8,1.0,false); tree(g1,26.2,-10.6,1.15,true);
+  tree(g1,18.6,10.4,0.95,false); tree(g1,25.8,-4.4,0.95,true);
+  lamp(g1,18.6,-4.25); lamp(g1,25.6,-4.25);
+  bench(g1,19.4,-6.95,0); bench(g1,24.8,-6.95,0);
+  mergeStaticMeshes(g1);
+  g1.position.y=-6.5; g1.visible=false;
+  expansionLands.push(g1);
+
+  /* 拡張2（今の松戸）：新松戸駅のエリア x27〜35.5 */
+  var g2=new THREE.Group(); world.add(g2);
+  landBase(g2,31.25,8.5);
+  box(g2,7.6,0.07,6.4,0xe2f4e4,31,0.04,-8.6);
+  tree(g2,28.8,-9.6,1.1,true); tree(g2,31,-7.4,0.95,false); tree(g2,33.2,-9.6,1.1,true);
+  bench(g2,29.9,-8.6,0); bench(g2,32.1,-8.6,0); lamp(g2,31,-10.2);
+  box(g2,7.6,0.07,3.4,0xf6ead2,31,0.04,-6.1);
+  roadSegment(g2,27,35.5);
+  railSegment(g2,27,35.5);
+  /* 新松戸駅（駅舎は線路の向こう側、線路は手前側） */
+  box(g2,7.5,0.5,1.6,0xe8dcc4,31,0.25,-1.0);
+  box(g2,7.5,0.08,0.3,0xffd66e,31,0.54,-0.32);
+  box(g2,5.6,2.6,2.6,0xe8f4fb,31,1.8,-3.4);
+  box(g2,6.1,0.4,3.1,0x38b6b0,31,3.3,-3.4);
+  for(var i=-2;i<=2;i++) box(g2,0.85,1.0,0.08,0xa8dcf0,31+i*1.1,2.1,-2.06);
+  box(g2,1.6,1.5,0.1,0x8fd0e8,31,1.15,-2.06);
+  sign(g2,'新松戸駅','#38b6b0','#ffffff',3.0,0.9,31,3.3,-1.8);
+  sign(g2,'武蔵野線','#ffffff','#38b6b0',2.2,0.7,28.6,1.7,-2.04);
+  box(g2,7.2,0.16,1.9,0x8fd0c8,31,2.85,-1.0);
+  [27.8,30,32,34.2].forEach(function(x){ cyl(g2,0.07,0.07,2.35,0x7a8a80,x,1.65,-1.0,8); });
+  tree(g2,28.2,4.2,1.15,true); tree(g2,34.6,4.2,1.05,true);
+  tree(g2,28,-10.8,1.0,false); tree(g2,34.6,-10.6,1.1,true);
+  tree(g2,28.4,10.4,0.95,false); tree(g2,34.4,-4.4,0.95,true);
+  lamp(g2,28.4,-4.25); lamp(g2,34.4,-4.25);
+  bench(g2,29,-6.95,0); bench(g2,33.2,-6.95,0);
+  mergeStaticMeshes(g2);
+  g2.position.y=-6.5; g2.visible=false;
+  expansionLands.push(g2);
+})();
+/* 左上エリア：回転展望台→キテミテマツドと、その隣の仮庁舎。
+   高度成長の時代（第4フェーズ）に現れる。 */
+var northLand=null, northPhase=0;
+(function buildNorthLand(){
+  var g=new THREE.Group(); world.add(g);
+  /* 土地：x -16〜7、z -19.6〜-12 */
+  box(g,23,4.4,7.6,0xd9a066,-4.5,-2.2,-15.8);
+  box(g,23.15,0.7,7.75,0xc98d5f,-4.5,-1.5,-15.8);
+  box(g,23.15,0.6,7.75,0xb57a4e,-4.5,-3.1,-15.8);
+  box(g,23,0.35,7.6,0x9ede8f,-4.5,-0.17,-15.8);
+  /* 江戸川の続き（西側） */
+  var river=box(g,5.6,0.22,7.6,0x63c7e8,-14.2,0.02,-15.8);
+  river.material=cachedMaterial('river',function(){
+    return new THREE.MeshStandardMaterial({color:0x63c7e8,roughness:0.25,metalness:0.05});
+  });
+  box(g,0.7,0.3,7.6,0xf0dfae,-11.15,0.05,-15.8);
+  /* キテミテと仮庁舎の敷地 */
+  box(g,7.0,0.07,5.2,0xfdeef2,-7.8,0.04,-16.2);
+  box(g,7.2,0.07,5.0,0xe3f0fb,-0.6,0.04,-15.6);
+  /* 左上エリアの通りと、駅前へつながる道 */
+  box(g,17.5,0.1,1.9,0x9aa5b1,-2.2,0.05,-12.75);
+  for(var x=-10.2;x<6.2;x+=1.8) box(g,0.9,0.04,0.16,0xffffff,x,0.12,-12.75);
+  box(g,1.9,0.1,7.2,0x9aa5b1,3.4,0.05,-9.2);
+  for(var z=-12.2;z<-6.2;z+=1.8) box(g,0.16,0.04,0.9,0xffffff,3.4,0.12,z);
+  sign(g,'松戸駅西口','#e86a92','#ffffff',2.6,0.8,5.6,1.5,-13.6);
+  cyl(g,0.06,0.06,1.6,0x8a6a4a,5.6,0.8,-13.6,8);
+  tree(g,5.2,-16.8,1.15,true); tree(g,3.6,-18.4,1.0,false); tree(g,6.2,-15.2,0.95,false);
+  tree(g,-10.6,-13.4,0.95,true); tree(g,1.8,-18.6,1.05,true);
+  bench(g,4.6,-14.6,0); lamp(g,-4.2,-12.2); lamp(g,1.6,-12.2);
+  mergeStaticMeshes(g);
+  g.position.y=-6.5; g.visible=false;
+  northLand=g;
+})();
+function refreshExpansionRail(){
+  expansionLands.forEach(function(g){
+    if(g.userData.groundRail) g.userData.groundRail.visible = levels.railway<4;
+    if(g.userData.elevatedRail) g.userData.elevatedRail.visible = levels.railway>=4;
+  });
+}
+
+/* ================= 各ポイントの建物（5段階） ================= */
+var ferrisWheel=null, ferrisCabins=[], rotatingRestaurant=null;
+
+function buildShukuba(lv){
+  var g=new THREE.Group(); g.position.set(-5,0,-8.6);
+  box(g,9.6,0.09,5.4,0xe8d9b8,0,0.045,0);
+  box(g,9.6,0.05,1.5,0xd9c49a,0,0.08,0.9); /* 街道 */
+  if(lv===1){
+    house(g,-3.2,-1.4,0xf3e2c2,0x9a6b4f,0.95,0);
+    house(g,-0.2,-1.5,0xfff1d6,0x8a5a3b,0.9,0);
+    house(g,2.9,-1.4,0xf7ecd4,0x6b7f6e,0.95,0);
+    house(g,-1.8,2.2,0xfff6e0,0x9a6b4f,0.85,Math.PI);
+    house(g,1.8,2.2,0xf3e2c2,0x7a5233,0.85,Math.PI);
+    /* 茶屋：傘と縁台 */
+    cyl(g,0.05,0.05,1.5,0x8a6a4a,0.9,0.75,2.1,8);
+    cone(g,0.95,0.45,0xe86a92,0.9,1.65,2.1,10);
+    box(g,1.3,0.14,0.55,0xc98d5f,0.9,0.42,2.1);
+    sign(g,'茶屋','#fff8e8','#5a4030',1.0,0.55,0.9,1.15,2.42);
+    sign(g,'水戸街道','#fff8e8','#7a5233',2.0,0.65,4.1,1.15,0.9);
+    cyl(g,0.06,0.06,1.2,0x8a6a4a,4.1,0.6,0.9,8);
+    tree(g,-4.5,1.8,1.0,false); tree(g,4.5,-1.8,0.95,false);
+  } else if(lv===2 || lv===3){
+    /* 本陣と旅籠が並ぶ松戸宿 */
+    var cols=[0xf7ecd4,0xfff1d6,0xf3e2c2,0xfff6e0];
+    for(var i=0;i<4;i++){
+      var x=-3.6+i*2.4;
+      box(g,2.15,1.7,1.9,cols[i],x,0.85,-1.55);
+      gable(g,2.5,0.95,2.3,i%2?0x6b7f6e:0x8a5a3b,x,1.7,-1.55);
+      box(g,1.5,0.85,0.07,0xe8dcc0,x,0.75,-0.57);
+      var noren=box(g,1.1,0.55,0.05,[0x5fb3a6,0xe86a92,0xf2a007,0x5b7a9e][i],x,1.35,-0.52);
+      sign(g,['旅籠','本陣','茶屋',lv===3?'商店':'旅籠'][i],'#fff8e8','#5a4030',0.95,0.5,x,2.15,-0.5);
+    }
+    sign(g,'松戸宿','#5a4030','#fff8e8',2.3,0.75,0,3.15,-1.0);
+    cyl(g,0.07,0.07,3.1,0x8a6a4a,-1.35,1.55,-1.0,8);
+    cyl(g,0.07,0.07,3.1,0x8a6a4a,1.35,1.55,-1.0,8);
+    house(g,-3.0,2.25,0xfff1d6,0x9a6b4f,0.85,Math.PI);
+    house(g,3.0,2.25,0xf7ecd4,0x6b7f6e,0.85,Math.PI);
+    /* 茶屋の傘と縁台、商店の荷物 */
+    cyl(g,0.05,0.05,1.5,0x8a6a4a,1.2,0.75,0.55,8);
+    cone(g,0.95,0.45,0x5fb3a6,1.2,1.65,0.55,10);
+    box(g,1.3,0.14,0.55,0xc98d5f,1.2,0.42,0.55);
+    box(g,0.55,0.45,0.55,0xd9a066,3.7,0.25,0.45);
+    box(g,0.45,0.38,0.45,0xc98d5f,3.7,0.66,0.45);
+    tree(g,-4.6,0.6,1.0,false); tree(g,4.6,0.6,1.0,true);
+    if(lv===3){
+      /* 鮮魚街道の屋台と荷車 */
+      [-2.4,0,2.4].forEach(function(sx,i){
+        box(g,1.7,0.85,1.1,0xc98d5f,sx,0.45,1.55);
+        var aw=box(g,1.95,0.1,1.5,[0x38b6b0,0xff9db4,0xffd66e][i],sx,1.45,1.55);
+        aw.rotation.x=0.25;
+        box(g,0.55,0.32,0.55,0xa8dcf0,sx-0.4,1.05,1.5);
+        box(g,0.5,0.28,0.5,0x8fd0e8,sx+0.42,1.02,1.55);
+        sph(g,0.15,0xffdf7e,sx,1.2,2.15);
+      });
+      sign(g,'鮮魚街道','#38b6b0','#ffffff',2.1,0.68,-4.35,1.5,1.4);
+      cyl(g,0.06,0.06,1.6,0x8a6a4a,-4.35,0.8,1.4,8);
+    }
+  } else if(lv===4){
+    /* アーケード商店街 */
+    var shopCols=[0xffe3ec,0xe2f4e4,0xfff3d6,0xe3f0fb];
+    var names=['パン','本','花','菓子'];
+    for(var i2=0;i2<4;i2++){
+      var x2=-3.6+i2*2.4;
+      box(g,2.2,2.6,2.0,shopCols[i2],x2,1.3,-1.6);
+      box(g,2.4,0.3,2.2,0xe88ca0,x2,2.75,-1.6);
+      box(g,1.5,1.25,0.08,0xbfe8f5,x2,0.9,-0.56);
+      sign(g,names[i2],'#ffffff','#e86a92',1.15,0.62,x2,2.25,-0.54);
+      var aw2=box(g,2.0,0.1,1.0,[0xff9db4,0x8fd0c8,0xffd66e,0xb48ce0][i2],x2,1.72,-0.15);
+      aw2.rotation.x=0.35;
+    }
+    var roofGeo=new THREE.CylinderGeometry(2.1,2.1,9.4,20,1,true,0,Math.PI);
+    var roof=new THREE.Mesh(roofGeo,new THREE.MeshStandardMaterial({
+      color:0xbfe8f5,transparent:true,opacity:0.5,side:THREE.DoubleSide,roughness:0.3,depthWrite:false}));
+    roof.rotation.z=Math.PI/2; roof.rotation.y=Math.PI/2;
+    roof.position.set(0,2.7,0.6); roof.renderOrder=3; g.add(roof);
+    for(var ax=-4.4;ax<=4.5;ax+=2.2){
+      var arch=new THREE.Mesh(new THREE.TorusGeometry(2.1,0.07,8,24,Math.PI),mat(0xff9db4));
+      arch.position.set(ax,2.7,0.6); arch.rotation.y=Math.PI/2; arch.castShadow=true; g.add(arch);
+      cyl(g,0.06,0.06,2.7,0xd98aa5,ax,1.35,2.65,8);
+    }
+    sign(g,'商店街','#e86a92','#ffffff',2.2,0.8,-4.85,3.3,0.6,-Math.PI/2);
+    lamp(g,-2.2,1.7); lamp(g,2.2,1.7); bench(g,0,1.8,0);
+  } else {
+    /* 未来の宿場通り */
+    tower(g,2.9,6.2,2.8,'#e8f8f0','#a8dcf0',3,6,-3.3,-1.2);
+    tower(g,3.1,7.6,3.0,'#fff0f3','#9fd4e8',3,7,0,-1.3);
+    tower(g,2.9,5.6,2.8,'#e6f4ea','#a8dcf0',3,5,3.3,-1.2);
+    tree(g,-3.3,0,0.75,'mint').position.y=6.45;
+    tree(g,0,0,0.8,true).position.y=7.85;
+    tree(g,3.3,0,0.75,'mint').position.y=5.85;
+    solarPanel(g,-1.6,7.95,-1.3); solarPanel(g,1.7,7.95,-1.3);
+    sign(g,'未来の宿場通り','#2fbfae','#ffffff',3.4,0.9,0,3.1,0.3);
+    sign(g,'松戸宿','#5a4030','#fff8e8',1.9,0.7,-3.3,1.9,0.3);
+    [-3.3,0,3.3].forEach(function(x){
+      box(g,2.0,1.3,0.1,0xcdeef8,x,0.75,0.25);
+    });
+    tree(g,-4.6,1.8,1.05,'mint'); tree(g,4.6,1.8,1.05,true); tree(g,0,2.3,0.95,'mint');
+    glowRing(g,0,2.6,1.9,1.15,0x7fe8c8);
+    lamp(g,-2.0,2.5); lamp(g,2.0,2.5); bench(g,-1.2,2.0,0); bench(g,1.2,2.0,0);
+  }
+  return g;
+}
+
+function buildRiver(lv){
+  var g=new THREE.Group();
+  /* 土手の小道と葦（共通） */
+  box(g,1.1,0.07,21,0xe8d9b8,-10.5,0.06,0);
+  for(var r=0;r<9;r++){
+    var rz=-9.5+r*2.3;
+    if(Math.abs(rz+5.6)<1.7) continue;
+    cone(g,0.16,0.9,0x5fbf77,-11.6,0.45,rz,7);
+    cone(g,0.12,0.7,0x8fd694,-11.3,0.35,rz+0.4,7);
+  }
+  if(lv===1){
+    /* 渡船の桟橋 */
+    box(g,3.4,0.18,1.3,0xc98d5f,-12.9,0.42,-2.8);
+    [-14.2,-13.2,-12.2,-11.4].forEach(function(x){
+      cyl(g,0.09,0.09,0.85,0x8a6a4a,x,0.2,-3.25,8);
+      cyl(g,0.09,0.09,0.85,0x8a6a4a,x,0.2,-2.35,8);
+    });
+    sign(g,'矢切の渡し','#fff8e8','#7a5233',2.3,0.65,-10.7,1.25,-2.8);
+    box(g,0.6,0.5,0.6,0xd9a066,-10.6,0.28,-4.3);
+    box(g,0.5,0.42,0.5,0xc98d5f,-10.6,0.74,-4.3);
+    cyl(g,0.26,0.26,0.55,0xa97c50,-10.5,0.3,-1.3,12);
+    cyl(g,0.06,0.06,1.35,0x8a6a4a,-10.7,0.65,-2.8,8);
+    tree(g,-10.3,-8.6,1.1,false); tree(g,-10.3,7.8,1.0,false);
+    bench(g,-10.4,4.6,-Math.PI/2);
+  } else if(lv===2){
+    /* 河岸と鮮魚の市場 */
+    box(g,3.8,0.2,2.0,0xd8cdb4,-12.7,0.4,-2.8);
+    [-14.2,-12.7,-11.2].forEach(function(x){
+      cyl(g,0.1,0.1,0.8,0x8a6a4a,x,0.2,-3.55,8);
+      cyl(g,0.1,0.1,0.8,0x8a6a4a,x,0.2,-2.05,8);
+    });
+    [-9.4,-3.4,4.8].forEach(function(z,i){
+      box(g,1.5,0.8,1.2,0xc98d5f,-10.1,0.42,z);
+      var aw=box(g,1.8,0.1,1.5,[0x38b6b0,0xff9db4,0xffd66e][i],-10.1,1.35,z);
+      aw.rotation.z=0.18;
+      box(g,0.6,0.35,0.6,0xa8dcf0,-10.1,1.0,z-0.25);
+      box(g,0.5,0.3,0.5,0x8fd0e8,-10.1,0.97,z+0.35);
+    });
+    [[-11.0,-4.6],[-10.9,6.2],[-11.1,-9.8]].forEach(function(p){
+      box(g,0.7,0.55,0.7,0xd9a066,p[0],0.3,p[1]);
+      box(g,0.55,0.45,0.55,0xc98d5f,p[0],0.8,p[1]);
+    });
+    /* 物資の蔵と樽 */
+    box(g,1.7,1.5,1.6,0xf7ecd4,-10.2,0.75,1.8);
+    gable(g,2.0,0.75,1.95,0x5a4030,-10.2,1.5,1.8);
+    box(g,0.8,0.95,0.07,0x8a5a3b,-10.2,0.55,2.63);
+    sign(g,'蔵','#fff8e8','#5a4030',0.8,0.5,-10.2,1.45,2.64);
+    cyl(g,0.27,0.27,0.58,0xa97c50,-11.0,0.31,0.6,12);
+    cyl(g,0.27,0.27,0.58,0xc98d5f,-10.4,0.31,0.45,12);
+    sign(g,'河岸・水運','#38b6b0','#ffffff',2.2,0.68,-10.5,1.7,-2.8);
+    tree(g,-10.3,-8.6,1.1,false); tree(g,-10.3,9.4,1.0,false);
+  } else if(lv>=3){
+    /* 小山樋門：煉瓦三連アーチ（南の土手） */
+    var brick=0xb5654a, brickDark=0x9a5240;
+    box(g,3.9,2.3,0.85,brick,-11.8,1.15,9.6);
+    box(g,4.2,0.35,1.05,brickDark,-11.8,2.45,9.6);
+    [-13.05,-11.8,-10.55].forEach(function(x){
+      var arch=new THREE.Mesh(new THREE.TorusGeometry(0.52,0.14,8,20,Math.PI),mat(0xd98a6a));
+      arch.position.set(x,1.05,10.05); arch.castShadow=true; g.add(arch);
+      box(g,0.86,1.05,0.1,0x4a3a32,x,0.55,10.04);
+      box(g,0.2,1.05,0.12,brickDark,x-0.53,0.55,10.05);
+      box(g,0.2,1.05,0.12,brickDark,x+0.53,0.55,10.05);
+    });
+    sign(g,'小山樋門','#fff8e8','#8a4a32',2.0,0.65,-11.8,2.95,10.06);
+    box(g,1.4,0.12,3.4,0x8fd0e8,-11.8,0.14,7.4); /* 水路 */
+    tree(g,-10.2,6.6,1.0,true);
+    if(lv===3){
+      box(g,3.8,0.2,2.0,0xd8cdb4,-12.7,0.4,-2.8);
+      sign(g,'河岸・水運','#38b6b0','#ffffff',2.0,0.6,-10.5,1.5,-2.8);
+      tree(g,-10.3,-8.8,1.1,false); tree(g,-10.3,-10.6,1.0,false);
+      bench(g,-10.0,4.6,-Math.PI/2); lamp(g,-10.4,-4.4);
+    }
+  }
+  if(lv===4 || lv===5){
+    /* 大きな橋（lv5は光るアーチ橋） */
+    box(g,7.6,0.45,2.9,lv===5?0xe8f8f0:0xfff4e0,-13.9,0.85,-5.6);
+    [-6.95,-4.25].forEach(function(z){
+      var arch=new THREE.Mesh(new THREE.TorusGeometry(3.1,0.22,10,32,Math.PI),
+        mat(lv===5?0x7fe8c8:0xff9db4));
+      arch.position.set(-13.9,0.9,z); arch.castShadow=true; g.add(arch);
+      for(var i=0;i<=6;i++){
+        var a=i/6*Math.PI;
+        cyl(g,0.05,0.05,Math.max(0.1,Math.sin(a)*3.1),lv===5?0xb8f4dc:0xffc9da,
+          -13.9+Math.cos(a)*3.1,0.9+Math.sin(a)*3.1/2,z,6);
+      }
+    });
+    box(g,7.6,0.45,0.16,0xffffff,-13.9,1.3,-6.95);
+    box(g,7.6,0.45,0.16,0xffffff,-13.9,1.3,-4.25);
+    sign(g,'江戸川','#38b6b0','#ffffff',1.9,0.65,-13.9,2.05,-4.12);
+    lamp(g,-16.8,-6.7); lamp(g,-11.0,-6.7); lamp(g,-16.8,-4.5); lamp(g,-11.0,-4.5);
+    /* 桜の遊歩道 */
+    box(g,1.8,0.09,21,lv===5?0xe0f8ec:0xfdeef2,-10.1,0.06,-0.5);
+    [-9.6,-2.6,0.6,4.8,7.6].forEach(function(z){
+      tree(g,-10.1,z,1.12,lv===5?'mint':true);
+    });
+    [-8.2,-1,8.8].forEach(function(z){ bench(g,-9.5,z,-Math.PI/2); });
+    cyl(g,1.5,1.6,0.35,0xf6ead2,-10.1,0.18,-3.4,20);
+    lamp(g,-10.1,-8.4); lamp(g,-10.1,8.6);
+    if(lv===5){
+      glowRing(g,-13.9,4.6,-5.6,1.5,0x7fe8c8);
+      /* 水の庭園と小さな風車 */
+      cyl(g,1.15,1.3,0.3,0xe8f8f0,-10.1,0.15,-7.6,20);
+      cyl(g,0.95,0.95,0.12,0x8fd0e8,-10.1,0.34,-7.6,20);
+      sph(g,0.3,0xbfe8f5,-10.1,0.85,-7.6);
+      cyl(g,0.07,0.1,2.6,0xffffff,-10.3,1.3,11.0,8);
+      for(var b=0;b<3;b++){
+        var blade=box(g,0.16,1.15,0.05,0xb8f4dc,-10.3,3.05,11.05);
+        blade.rotation.z=b*Math.PI*2/3;
+        blade.position.x=-10.3+Math.sin(b*Math.PI*2/3)*0.5;
+        blade.position.y=3.05+Math.cos(b*Math.PI*2/3)*0.5;
+      }
+      sign(g,'未来の水辺','#2fbfae','#ffffff',2.1,0.68,-10.1,1.6,-7.6);
+    }
+  }
+  return g;
+}
+
+function buildTojo(lv){
+  var g=new THREE.Group(); g.position.set(-7.8,0,7.6);
+  box(g,6.9,0.08,4.9,0xb9e6a4,0,0.04,0);
+  /* お屋敷 */
+  box(g,4.2,1.9,2.6,0xf7ecd4,-0.7,1.15,-0.85);
+  gable(g,5.0,1.5,3.3,0x4a5a52,-0.7,2.1,-0.85);
+  box(g,4.4,0.18,0.85,0xc98d5f,-0.7,0.32,0.8);
+  for(var i=0;i<4;i++) box(g,0.82,1.15,0.07,0xe8dcc0,-2.2+i*1.02,1.25,0.48);
+  box(g,1.5,1.3,1.8,0xf3e2c2,2.25,0.85,-1.1);
+  gable(g,2.0,0.95,2.3,0x6b7f6e,2.25,1.5,-1.1);
+  tree(g,-3.0,1.4,1.1,false);
+  if(lv>=2){
+    var pond=cyl(g,1.25,1.25,0.13,0x8fd0e8,1.75,0.1,1.45,24); pond.scale.z=0.7;
+    sph(g,0.42,0x6fc47e,-3.1,0.42,-0.2); sph(g,0.36,0x8fd694,0.3,0.34,1.95);
+    cyl(g,0.09,0.13,0.75,0xb9c4bc,-1.9,0.38,1.65,8);
+    box(g,0.42,0.34,0.42,0xd8e2da,-1.9,0.92,1.65);
+    cone(g,0.42,0.3,0x8a9a90,-1.9,1.24,1.65,4).rotation.y=Math.PI/4;
+    box(g,3.6,0.06,1.0,0xe8d9b8,-0.6,0.08,2.1);
+    sign(g,'戸定邸','#fff8e8','#5a4030',1.9,0.72,-0.7,2.6,0.55);
+    tree(g,3.15,-2.1,0.95,true);
+  }
+  if(lv>=3){
+    /* 歴史を伝える案内と資料館 */
+    box(g,1.7,1.35,1.5,0xfff4e0,2.85,0.78,1.35);
+    gable(g,2.1,0.8,1.9,0x8a5a3b,2.85,1.45,1.35);
+    sign(g,'資料館','#5a4030','#fff8e8',1.35,0.55,2.85,1.15,2.13);
+    tree(g,-3.25,-2.0,1.05,true);
+    bench(g,-1.8,2.2,0); bench(g,0.8,2.2,0);
+    lamp(g,-3.2,2.3); lamp(g,3.25,2.3);
+  }
+  if(lv>=4){
+    /* 観光化：のぼり旗と茶室 */
+    [-2.85,1.65].forEach(function(x){
+      cyl(g,0.045,0.045,2.0,0x8a6a4a,x,1.0,2.35,8);
+      box(g,0.5,1.25,0.05,0x5fb3a6,x+0.27,1.35,2.35);
+    });
+    sign(g,'戸定邸庭園公開','#5fb3a6','#ffffff',2.7,0.72,-0.7,3.3,0.55);
+    tree(g,-3.35,0.5,1.15,true);
+    for(var f=0;f<9;f++){
+      sph(g,0.16,[0xff9db4,0xffd66e,0xffffff][f%3],-2.9+f*0.72,0.28,2.75);
+    }
+  }
+  if(lv>=5){
+    /* 未来パビリオン */
+    var dome=new THREE.Mesh(new THREE.SphereGeometry(1.55,24,14,0,Math.PI*2,0,Math.PI/2),
+      new THREE.MeshStandardMaterial({color:0xbfe8f5,transparent:true,opacity:0.45,
+        roughness:0.2,side:THREE.DoubleSide,depthWrite:false}));
+    dome.position.set(2.7,0.15,-0.4); dome.renderOrder=3; g.add(dome);
+    cyl(g,1.6,1.7,0.3,0xe8f8f0,2.7,0.15,-0.4,24);
+    tree(g,2.7,-0.4,0.85,'mint');
+    glowRing(g,2.7,2.15,-0.4,1.05,0x7fe8c8);
+    sign(g,'戸定邸と未来','#2fbfae','#ffffff',2.5,0.72,-0.7,3.95,0.55);
+    tree(g,3.3,1.9,0.95,'mint');
+    solarPanel(g,-2.6,2.5,-1.6);
+  }
+  return g;
+}
+
+/* 駅舎は線路の向こう側（上 z=-3.4）、ホームと線路はその手前側（下） */
+function buildStation(lv){
+  var g=new THREE.Group();
+  /* ホーム（駅舎の手前側、線路のすぐ向こう） */
+  box(g,11,0.5,1.6,0xe8dcc4,0,0.25,-1.0);
+  box(g,11,0.08,0.3,0xffd66e,0,0.54,-0.32);
+  if(lv===1){
+    box(g,4.6,1.9,2.4,0xf3e2c2,0,1.45,-3.4);
+    gable(g,5.4,1.5,3.1,0x9a6b4f,0,2.4,-3.4);
+    box(g,0.9,1.4,0.1,0x7a5233,0,1.2,-2.16);
+    box(g,0.9,0.8,0.08,0xbfe8f5,-1.5,1.7,-2.17);
+    box(g,0.9,0.8,0.08,0xbfe8f5,1.5,1.7,-2.17);
+    sign(g,'松戸駅','#fff8e8','#7a5233',2.6,0.8,0,2.8,-1.98);
+    bench(g,-3.6,-1.0,Math.PI); bench(g,3.6,-1.0,Math.PI);
+    tree(g,-4.4,-3.3,1.05,true); tree(g,4.4,-3.3,0.95,false);
+    lamp(g,-5.2,-4.9); lamp(g,5.2,-4.9);
+  } else if(lv===2){
+    box(g,6.4,2.4,2.7,0xfff4e0,0,1.7,-3.4);
+    gable(g,7.2,1.5,3.4,0x8a5a3b,0,2.9,-3.4);
+    for(var i=-2;i<=2;i++) box(g,0.85,0.95,0.08,0xa8dcf0,i*1.2,1.95,-2.01);
+    box(g,1.5,1.55,0.1,0x7a5233,0,1.05,-2.01);
+    sign(g,'松戸駅','#fff8e8','#7a5233',3.0,0.9,0,3.15,-1.8);
+    box(g,10.6,0.16,1.9,0xc98d5f,0,2.75,-1.0);
+    [-4.8,-1.6,1.6,4.8].forEach(function(x){ cyl(g,0.07,0.07,2.25,0x8a6a4a,x,1.6,-1.0,8); });
+    bench(g,-3.4,-1.1,Math.PI); bench(g,3.4,-1.1,Math.PI);
+    tree(g,-5.2,-3.2,1.1,true); tree(g,5.2,-3.2,1.0,false);
+    lamp(g,-4.8,-4.9); lamp(g,4.8,-4.9);
+  } else if(lv===3){
+    box(g,7.6,3.0,3.0,0xfff4e0,0,2.0,-3.4);
+    box(g,8.2,0.45,3.6,0x5fb3a6,0,3.7,-3.4);
+    for(var i3=-2;i3<=2;i3++) box(g,1.0,1.1,0.08,0xa8dcf0,i3*1.45,2.6,-1.86);
+    box(g,1.8,1.7,0.1,0x8fd0e8,0,1.35,-1.86);
+    sign(g,'松戸駅','#5fb3a6','#ffffff',3.4,1.0,0,3.7,-1.55);
+    box(g,1.1,4.6,1.1,0xffe3ec,4.6,2.3,-3.4);
+    cone(g,1.0,1.1,0xe86a92,4.6,5.15,-3.4,4).rotation.y=Math.PI/4;
+    var clock=cyl(g,0.42,0.42,0.1,0xffffff,4.6,4.1,-2.8,24);
+    clock.rotation.x=Math.PI/2;
+    box(g,10.6,0.16,2.0,0x8fd0c8,0,2.95,-1.0);
+    [-4.8,-1.6,1.6,4.8].forEach(function(x){ cyl(g,0.07,0.07,2.45,0x7a8a80,x,1.7,-1.0,8); });
+    bench(g,-3.4,-1.1,Math.PI); bench(g,3.4,-1.1,Math.PI);
+    tree(g,-5.5,-3.4,1.15,true); tree(g,6.1,-3.2,1.0,true);
+    lamp(g,-4.8,-4.9); lamp(g,4.8,-4.9);
+  } else if(lv===4 || lv===5){
+    /* 新しい駅ビル：茶色系の縦パネル外壁に白い「松戸駅 Matsudo Station」と
+       「atré」のロゴ。lv4（今の松戸）では2027年オープン予定で工事中 */
+    box(g,8.6,7.6,3.6,0x8a5a3b,0,3.8,-3.6);
+    for(var px=-4.0;px<=4.01;px+=0.8){
+      box(g,0.44,7.6,0.14,(Math.round((px+4)/0.8)%2)?0xa97c50:0x74452a,px,3.8,-1.76);
+    }
+    for(var wy=2.6;wy<=6.4;wy+=1.25){
+      for(var wx=-3.2;wx<=3.21;wx+=1.6) box(g,0.85,0.72,0.06,0xcdeef8,wx,wy,-1.66);
+    }
+    box(g,9.4,1.7,4.2,lv===5?0xd8f4e4:0xf3e2c2,0,0.85,-3.5);
+    for(var i4=-3;i4<=3;i4++) box(g,0.95,1.25,0.08,0xbfe8f5,i4*1.25,0.85,-1.36);
+    sign(g,'松戸駅','#8a5a3b','#ffffff',3.0,0.95,-2.1,7.15,-1.60);
+    sign(g,'Matsudo Station','#8a5a3b','#ffffff',3.4,0.62,-2.1,6.35,-1.60);
+    sign(g,'atré','#8a5a3b','#ffffff',2.2,0.85,2.7,7.15,-1.60);
+    if(lv===4){
+      /* 工事中のクレーンと案内看板（まだ開業していない） */
+      cyl(g,0.09,0.09,9.6,0xf2a007,5.6,4.8,-3.2,8);
+      var jib=box(g,5.2,0.16,0.16,0xf2a007,3.4,9.55,-3.2);
+      cyl(g,0.03,0.03,2.6,0x5a6a62,1.2,8.2,-3.2,6);
+      box(g,0.85,0.6,0.6,0xd9c49a,1.2,6.7,-3.2);
+      sign(g,'工事中 2027年オープン予定','#fff3d6','#b07d2b',4.6,0.8,0,1.95,-1.3);
+    }
+    sign(g,levels.railway>=4?'京成松戸線':'新京成線','#ffffff',levels.railway>=4?'#2fbfae':'#e86a92',2.4,0.8,-3.4,2.3,-1.32);
+    sign(g,lv===5?'緑のカフェ':'カフェ','#fff3d6','#b07d2b',2.0,0.8,3.4,2.3,-1.32);
+    box(g,11,0.16,2.0,lv===5?0xb8f4dc:0xffc9da,0,3.05,-1.0);
+    [-5,-1.7,1.7,5].forEach(function(x){ cyl(g,0.07,0.07,2.55,0x9a8a96,x,1.75,-1.0,8); });
+    tree(g,-5.8,-3.4,1.2,true); tree(g,5.8,-3.4,1.2,true);
+    lamp(g,-4.8,-4.9); lamp(g,4.8,-4.9);
+    if(lv===5){
+      var dome=new THREE.Mesh(new THREE.SphereGeometry(3.1,26,14,0,Math.PI*2,0,Math.PI/2),
+        new THREE.MeshStandardMaterial({color:0xbfe8f5,transparent:true,opacity:0.4,
+          roughness:0.2,side:THREE.DoubleSide,depthWrite:false}));
+      dome.position.set(0,7.9,-3.6); dome.scale.y=0.62; dome.renderOrder=3; g.add(dome);
+      tree(g,-2.4,-3.6,0.8,'mint').position.y=7.95;
+      tree(g,2.4,-3.6,0.8,true).position.y=7.95;
+      solarPanel(g,-3.6,8.1,-3.6); solarPanel(g,3.6,8.1,-3.6);
+      glowRing(g,0,9.6,-3.6,1.7,0x7fe8c8);
+      tree(g,-3.4,-5.1,1.0,'mint'); tree(g,3.4,-5.1,1.0,'mint');
+    }
+  }
+  return g;
+}
+
+function trackRun(g,z,y,x1,x2){
+  x1=(x1===undefined?-16.8:x1); x2=(x2===undefined?17:x2);
+  for(var x=x1+0.4;x<x2;x+=0.85) box(g,0.5,0.12,1.5,0xa97c50,x,y+0.06,z);
+  box(g,x2-x1,0.14,0.14,0xb9c4cc,(x1+x2)/2,y+0.18,z-0.45);
+  box(g,x2-x1,0.14,0.14,0xb9c4cc,(x1+x2)/2,y+0.18,z+0.45);
+}
+function wirePoles(g,z,y){
+  for(var x=-15;x<=16;x+=5.2){
+    cyl(g,0.07,0.07,2.6,0x7a8a80,x,y+1.3,z-1.15,8);
+    box(g,0.1,0.1,2.5,0x7a8a80,x,y+2.55,z);
+  }
+  var wireMat=cachedMaterial('railWire',function(){
+    return new THREE.MeshBasicMaterial({color:0x5a6a62});
+  });
+  [-0.45,0.45].forEach(function(dz){
+    var w=new THREE.Mesh(cachedGeometry('railWireGeo',function(){
+      return new THREE.CylinderGeometry(0.025,0.025,33.8,5);
+    }),wireMat);
+    w.rotation.z=Math.PI/2; w.position.set(0,y+2.5,z+dz); g.add(w);
+  });
+}
+/* 新京成線（Lv.4で京成松戸線へ改称）：
+   別に線路を置かず、常磐線の南側の線路（TRACK_Z2）そのものが
+   駅から右方向へ一直線に伸びる形にする。座標・高さ・向きは
+   常磐線と完全に同一で、接続点に段差も隙間もできない。
+   新京成だと分かるよう、駅より右の南側線路の枕木だけを
+   ピンク（未来は緑）に色付けし、看板と電車を添える。 */
+function branchZ(x){ return TRACK_Z2; }
+function shinKeiseiBranch(g,lv){
+  var x2 = lv===3 ? 26.5 : 35.2;
+  var elevated = lv>=4;
+  var capCol = lv>=4 ? 0x5fd8c8 : 0xf2a8c0; /* 2025年の改称後は京成松戸線の色 */
+
+  /* 既存の枕木とまったく同じ位置・大きさの薄い色付けだけを重ねる。
+     枕木の並びは trackRun / railSegment と同じ式で求める。 */
+  var ranges=[[-16.4,17],[17.4,27],[27.4,35.5]];
+  ranges.forEach(function(r){
+    for(var x=r[0];x<r[1];x+=0.85){
+      if(x<3.5 || x>x2) continue;
+      var capY = elevated ? (x<17 ? 2.705 : 2.585) : 0.285;
+      box(g,0.5,0.02,1.5,capCol,x,capY,TRACK_Z2);
+    }
+  });
+  /* 右方向を示す看板（線路をまたぐ門型） */
+  var signY = elevated ? 4.15 : 2.3;
+  sign(g,lv>=4?'京成松戸線 →':'新京成線 →',lv>=4?'#2fbfae':'#e86a92','#ffffff',
+    3.1,0.9,13.5,signY,TRACK_Z2);
+  cyl(g,0.07,0.07,signY,0x9a8a96,13.5,signY/2,TRACK_ZMID-2.25,8); /* 柱は線路の外側 */
+  cyl(g,0.07,0.07,signY,0x9a8a96,13.5,signY/2,TRACK_Z2+1.35,8);
+}
+/* 線路は駅舎・街道の南西側（画面の下側）を通る */
+function buildRailway(lv){
+  var g=new THREE.Group();
+  if(lv===1){
+    box(g,34.2,0.16,2.2,0xd8cdb4,0.1,0.08,TRACK_ZMID);
+    trackRun(g,TRACK_ZMID,0.16);
+    cyl(g,0.06,0.06,1.6,0xffffff,6.8,0.8,-0.6,8);
+    box(g,0.7,0.22,0.08,0xff7d5c,6.8,1.65,-0.6);
+    sph(g,0.13,0xff5c5c,6.55,1.3,-0.55); sph(g,0.13,0xff5c5c,7.05,1.3,-0.55);
+  } else if(lv===2 || lv===3){
+    box(g,34.2,0.16,3.6,0xd8cdb4,0.1,0.08,TRACK_ZMID);
+    trackRun(g,TRACK_Z1,0.16); trackRun(g,TRACK_Z2,0.16);
+    wirePoles(g,TRACK_Z1,0.16); wirePoles(g,TRACK_Z2,0.16);
+    if(lv===3){
+      /* 新京成線：松戸駅から右方向へ */
+      shinKeiseiBranch(g,3);
+      box(g,5.5,0.4,0.95,0xe8dcc4,8.6,0.2,3.95); /* 新京成のホーム（線路の南側） */
+    }
+  } else {
+    /* 高架（lv5はその上に空のレール） */
+    box(g,34.2,0.45,4.0,0xe6ddcb,0.1,2.35,TRACK_ZMID);
+    box(g,34.2,0.5,0.25,0xffc9da,0.1,2.85,TRACK_ZMID-1.95);
+    box(g,34.2,0.5,0.25,0xffc9da,0.1,2.85,TRACK_ZMID+1.95);
+    for(var x=-15.6;x<=16.4;x+=4.0){
+      box(g,0.8,2.2,0.8,0xcbbfa5,x,1.1,TRACK_Z1);
+      box(g,0.8,2.2,0.8,0xcbbfa5,x,1.1,TRACK_Z2);
+    }
+    trackRun(g,TRACK_Z1,2.58); trackRun(g,TRACK_Z2,2.58);
+    wirePoles(g,TRACK_Z1,2.58); wirePoles(g,TRACK_Z2,2.58);
+    [-11,-7,9,13].forEach(function(sx,i){
+      box(g,2.6,1.7,2.4,[0xffe3ec,0xe2f4e4,0xfff3d6,0xe3f0fb][i],sx,0.85,TRACK_ZMID);
+      box(g,1.6,1.0,0.08,0xbfe8f5,sx,0.8,TRACK_ZMID+1.24);
+    });
+    /* 右方向の枝線（京成松戸線）も高架に */
+    shinKeiseiBranch(g,lv);
+    if(lv===5){
+      /* 空のレール（拡張エリアまで伸びる） */
+      var skyDeck=box(g,52,0.22,1.7,0xd8f8ec,9,5.9,TRACK_ZMID);
+      skyDeck.material=new THREE.MeshStandardMaterial({color:0xd8f8ec,transparent:true,
+        opacity:0.75,roughness:0.3});
+      box(g,52,0.12,0.14,0x2fbfae,9,6.12,TRACK_ZMID-0.55);
+      box(g,52,0.12,0.14,0x2fbfae,9,6.12,TRACK_ZMID+0.55);
+      for(var px=-14;px<=34;px+=6.0){
+        cyl(g,0.14,0.2,3.2,0xb8e6d8,px,4.3,TRACK_ZMID,10);
+        glowRing(g,px,5.55,TRACK_ZMID,0.85,0x7fe8c8);
+      }
+      sign(g,'空の鉄道','#2fbfae','#ffffff',2.6,0.85,-8,4.6,-0.7);
+    }
+  }
+  return g;
+}
+
+function buildHouses(lv){
+  var g=new THREE.Group(); g.position.set(11,0,-8.6);
+  box(g,10.2,0.08,5.6,0xb9e6a4,0,0.04,0);
+  if(lv===1){
+    house(g,-3.4,-1.3,0xfff1d6,0xe88ca0,1,0);
+    house(g,-0.6,-1.4,0xe3f2e1,0x7fb3d5,1.05,0);
+    house(g,2.3,-1.3,0xffe9f0,0xf2b234,0.95,0);
+    house(g,-2.0,1.7,0xe8f4fb,0x8fd0c8,0.95,Math.PI);
+    house(g,1.2,1.8,0xfff6e0,0xb48ce0,1,Math.PI);
+    house(g,4.0,1.6,0xfdeeda,0xe87d5c,0.9,Math.PI);
+    tree(g,-4.6,0.4,0.95,true); tree(g,4.7,-0.2,0.9,false);
+  } else if(lv===2){
+    [-3.1,0.4].forEach(function(x,bi){
+      box(g,3.1,3.6,2.6,bi?0xfdeeda:0xe8f4fb,x,1.8,-1.2);
+      box(g,3.4,0.3,2.9,0xb48ce0,x,3.75,-1.2);
+      for(var r=0;r<3;r++) for(var c=0;c<3;c++){
+        box(g,0.62,0.7,0.07,0xa8dcf0,x-0.95+c*0.95,0.95+r*1.05,0.14);
+      }
+    });
+    house(g,3.6,-1.2,0xfff1d6,0xe88ca0,1,0);
+    house(g,-2.6,1.8,0xe3f2e1,0x7fb3d5,0.95,Math.PI);
+    house(g,0.8,1.9,0xffe9f0,0xf2b234,0.95,Math.PI);
+    house(g,3.9,1.7,0xe8f4fb,0x8fd0c8,0.9,Math.PI);
+    tree(g,-4.7,0.6,1.0,true); tree(g,4.8,0.2,0.95,false);
+    lamp(g,-1.4,0.7); lamp(g,2.4,0.7);
+  } else if(lv===3){
+    /* 住宅街：同じ形の棟が並ぶ */
+    [-3.3,0,3.3].forEach(function(x,bi){
+      box(g,2.9,5.2,2.5,[0xf2ead8,0xeef2e4,0xf6e8dc][bi],x,2.6,-1.15);
+      box(g,3.15,0.28,2.75,0x9ab8a0,x,5.35,-1.15);
+      for(var r=0;r<4;r++) for(var c=0;c<3;c++){
+        box(g,0.6,0.68,0.07,0xa8dcf0,x-0.9+c*0.9,1.0+r*1.15,0.14);
+        box(g,0.82,0.09,0.38,0xffffff,x-0.9+c*0.9,0.6+r*1.15,0.3);
+      }
+    });
+    sign(g,'住宅街','#5fbf77','#ffffff',2.4,0.85,0,6.05,0.2);
+    box(g,9.6,0.07,2.0,0xf6ead2,0,0.1,1.85);
+    tree(g,-4.6,1.8,1.05,true); tree(g,-1.6,2.0,0.95,false);
+    tree(g,1.9,2.0,0.95,true); tree(g,4.7,1.8,1.05,false);
+    bench(g,-3.1,1.85,0); bench(g,3.2,1.85,0);
+    lamp(g,0,2.4);
+  } else if(lv===4 || lv===5){
+    tower(g,3.0,9.6,3.0,lv===5?'#e8f8f0':'#f3eafd','#a8dcf0',4,9,-3.3,-1.0);
+    tower(g,3.3,12.0,3.3,lv===5?'#f0faf2':'#fff0f3','#9fd4e8',4,11,0.2,-1.1);
+    tower(g,2.9,8.2,2.9,'#e8f6ec','#a8dcf0',4,8,3.6,-1.0);
+    tree(g,-3.3,0,0.8,lv===5?'mint':true).position.y=9.85;
+    tree(g,0.2,0,0.85,false).position.y=12.25;
+    tree(g,3.6,0,0.75,lv===5?'mint':true).position.y=8.45;
+    box(g,9.8,0.07,2.2,lv===5?0xe0f8ec:0xf6ead2,0,0.1,1.9);
+    tree(g,-4.6,1.9,1.05,lv===5?'mint':true); tree(g,-1.6,2.1,0.95,false);
+    tree(g,1.9,2.1,0.95,lv===5?'mint':true); tree(g,4.7,1.9,1.05,false);
+    bench(g,-3.1,1.9,0); bench(g,3.2,1.9,0);
+    lamp(g,-0.1,2.4); lamp(g,-4.9,2.4); lamp(g,4.9,2.4);
+    sign(g,lv===5?'緑の未来住宅':'松戸タワー',lv===5?'#2fbfae':'#b48ce0','#ffffff',2.9,0.8,0.2,2.6,0.62);
+    if(lv===5){
+      solarPanel(g,-3.3,10.05,-1.0); solarPanel(g,3.6,8.65,-1.0);
+      glowRing(g,0.2,13.1,-1.1,1.25,0x7fe8c8);
+      /* 壁面緑化 */
+      [-4.55,-2.05,3.6].forEach(function(x,i){
+        sph(g,0.55,0x7fe8c8,x,3.2+i*1.6,0.55);
+        sph(g,0.42,0xb8f4dc,x+0.4,2.6+i*1.6,0.6);
+      });
+    }
+  }
+  return g;
+}
+
+function buildPark(lv){
+  var g=new THREE.Group(); g.position.set(11,0,7.2);
+  box(g,10.4,0.08,7.4,0x8fdc7e,0,0.04,0);
+  if(lv===1){
+    /* 松戸競馬場：楕円コースと観覧席、馬 */
+    var course=new THREE.Mesh(new THREE.TorusGeometry(3.1,0.85,8,40),mat(0xe8d9b8));
+    course.rotation.x=Math.PI/2; course.scale.set(1.35,0.78,0.35);
+    course.position.set(-0.6,0.16,0.3); course.receiveShadow=true; g.add(course);
+    var inner=cyl(g,2.5,2.5,0.1,0x9ede8f,-0.6,0.1,0.3,28); inner.scale.set(1.35,1,0.78);
+    for(var i=0;i<16;i++){
+      var a=i/16*Math.PI*2;
+      cyl(g,0.045,0.045,0.75,0xffffff,-0.6+Math.cos(a)*4.55,0.38,0.3+Math.sin(a)*2.85,6);
+    }
+    box(g,3.4,1.5,1.3,0xfff4e0,3.6,0.75,-2.6);
+    gable(g,3.9,0.9,1.8,0xe88ca0,3.6,1.5,-2.6);
+    sign(g,'松戸競馬場','#e86a92','#ffffff',2.7,0.8,3.6,2.15,-1.85);
+    /* 馬 */
+    [[-3.6,1.9,0x9a6b4f,0.5],[-0.8,2.5,0x5a4030,0.2],[1.9,2.2,0xd9a066,-0.2]].forEach(function(h){
+      var horse=new THREE.Group(); horse.position.set(h[0],0,h[1]); horse.rotation.y=h[3]; g.add(horse);
+      box(horse,1.05,0.5,0.42,h[2],0,0.82,0);
+      var neck=box(horse,0.34,0.62,0.3,h[2],0.62,1.12,0); neck.rotation.z=-0.5;
+      box(horse,0.5,0.26,0.28,h[2],0.92,1.32,0);
+      [[-0.4,0.14],[0.4,0.14],[-0.4,-0.14],[0.4,-0.14]].forEach(function(p){
+        cyl(horse,0.07,0.06,0.62,h[2],p[0],0.31,p[1],8);
+      });
+      box(horse,0.12,0.55,0.12,0x333333,-0.6,0.85,0).rotation.z=0.4;
+      sph(horse,0.2,0xffd9b3,0,1.42,0);
+      cyl(horse,0.17,0.22,0.42,0xff7d9c,0,1.12,0,10);
+    });
+    tree(g,-4.6,-2.8,1.1,false); tree(g,4.7,2.6,1.0,true);
+  } else if(lv===2){
+    /* 陸軍工兵学校 */
+    box(g,8.6,0.07,4.6,0xe8dcc4,0,0.09,1.2); /* 練兵場 */
+    box(g,5.6,2.7,2.4,0xc98a6a,-1.2,1.35,-2.2);
+    gable(g,6.3,1.2,3.0,0x6b5a4a,-1.2,2.7,-2.2);
+    for(var i2=0;i2<5;i2++) box(g,0.7,0.95,0.07,0xe8f0f4,-3.3+i2*1.05,1.6,-0.96);
+    box(g,1.1,1.6,0.09,0x5a4030,-1.2,0.8,-0.96);
+    sign(g,'陸軍工兵学校','#6b5a4a','#ffffff',3.2,0.9,-1.2,3.35,-0.9);
+    box(g,2.6,1.9,2.0,0xd8b89a,3.4,0.95,-2.3);
+    gable(g,3.1,0.9,2.5,0x8a7a5f,3.4,1.9,-2.3);
+    cyl(g,0.05,0.05,3.2,0xffffff,0.8,1.6,1.2,8);
+    box(g,1.0,0.62,0.05,0xffffff,1.32,2.85,1.2);
+    sph(g,0.16,0xe86a92,1.32,2.85,1.24);
+    tree(g,-4.6,-2.6,1.1,false); tree(g,4.7,0.6,1.0,false); tree(g,-4.7,2.7,0.95,true);
+    bench(g,-2.6,3.1,0); bench(g,2.8,3.1,0);
+  } else if(lv===3){
+    /* 中央公園 */
+    var pond=cyl(g,1.7,1.7,0.14,0x8fd0e8,-2.7,0.1,0.9,26); pond.scale.z=0.72;
+    sph(g,0.32,0xffffff,-3.2,0.3,0.8); sph(g,0.2,0xffffff,-2.85,0.48,0.8);
+    cone(g,0.14,0.3,0xffb84d,-2.62,0.45,0.8,10).rotation.z=-Math.PI/2;
+    box(g,0.9,1.3,0.9,0xffd66e,2.4,0.65,-1.8);
+    var slide=box(g,0.8,0.12,2.4,0xff7d9c,2.4,0.72,-0.05); slide.rotation.x=0.55;
+    cone(g,0.85,0.7,0xe86a92,2.4,1.95,-1.8,4).rotation.y=Math.PI/4;
+    cyl(g,0.06,0.06,1.9,0x7fb3d5,3.9,0.95,1.3,8).rotation.z=0.25;
+    cyl(g,0.06,0.06,1.9,0x7fb3d5,5.5,0.95,1.3,8).rotation.z=-0.25;
+    var bar=cyl(g,0.06,0.06,2.0,0x7fb3d5,4.7,1.85,1.3,8); bar.rotation.z=Math.PI/2;
+    [4.25,5.15].forEach(function(x){
+      box(g,0.55,0.08,0.4,0xffb84d,x,0.75,1.3);
+      cyl(g,0.025,0.025,1.05,0x9aa5b1,x-0.22,1.3,1.3,6);
+      cyl(g,0.025,0.025,1.05,0x9aa5b1,x+0.22,1.3,1.3,6);
+    });
+    box(g,8.8,0.05,1.3,0xf6ead2,0,0.09,3.0);
+    for(var i3=0;i3<14;i3++){
+      var fx=-4.4+i3*0.68;
+      sph(g,0.17,[0xff9db4,0xffd66e,0xb48ce0,0xff7d5c][i3%4],fx,0.28,2.15);
+      cyl(g,0.03,0.03,0.3,0x5fbf77,fx,0.15,2.15,6);
+    }
+    sign(g,'中央公園','#5fbf77','#ffffff',2.3,0.75,-4.3,1.5,-2.9);
+    cyl(g,0.06,0.06,1.6,0x8a6a4a,-4.3,0.8,-2.9,8);
+    tree(g,-4.2,-2.2,1.3,true); tree(g,0.2,-2.8,1.2,false); tree(g,-0.6,0.4,1.0,false);
+    bench(g,-1.4,2.9,0); bench(g,1.8,2.9,0);
+    lamp(g,-4.6,3.0); lamp(g,4.6,3.0);
+  } else {
+    /* 中央公園（lv5は未来公園。観覧車は未来の姿としてだけ出す） */
+    if(lv===4){
+      /* テニスコートと旧工兵学校の門柱 */
+      box(g,4.6,0.09,2.6,0x7fb3a5,2.9,0.09,-1.6);
+      box(g,4.6,0.04,0.14,0xffffff,2.9,0.15,-1.6);
+      box(g,0.14,0.04,2.6,0xffffff,0.75,0.15,-1.6);
+      box(g,0.14,0.04,2.6,0xffffff,5.05,0.15,-1.6);
+      box(g,0.08,0.55,2.6,0x5a6a62,2.9,0.38,-1.6);
+      box(g,0.55,1.7,0.55,0xb5654a,-4.9,0.85,1.9);
+      box(g,0.55,1.7,0.55,0xb5654a,-3.5,0.85,1.9);
+      box(g,0.75,0.28,0.75,0x9a5240,-4.9,1.82,1.9);
+      box(g,0.75,0.28,0.75,0x9a5240,-3.5,1.82,1.9);
+    }
+    var fw=new THREE.Group(); fw.position.set(2.9,0,-1.6); g.add(fw);
+    fw.visible=(lv===5);
+    cyl(fw,0.14,0.14,3.6,0xd98aa5,-1.1,1.8,0,10).rotation.z=0.32;
+    cyl(fw,0.14,0.14,3.6,0xd98aa5,1.1,1.8,0,10).rotation.z=-0.32;
+    ferrisWheel=new THREE.Group(); ferrisWheel.userData.noMerge=true;
+    ferrisWheel.position.set(0,3.55,0); fw.add(ferrisWheel);
+    var rim=new THREE.Mesh(new THREE.TorusGeometry(2.55,0.11,10,40),
+      mat(lv===5?0x7fe8c8:0xff9db4));
+    rim.castShadow=true; ferrisWheel.add(rim);
+    for(var s=0;s<6;s++){
+      var spoke=cyl(ferrisWheel,0.045,0.045,5.0,lv===5?0xb8f4dc:0xffc9da,0,0,0,6);
+      spoke.rotation.z=s*Math.PI/6;
+    }
+    sph(ferrisWheel,0.34,0xffd66e,0,0,0);
+    ferrisCabins=[];
+    var cabCols=[0xff7d9c,0xffb84d,0x5fbf77,0x4da3d8,0xb48ce0,0x38b6b0,0xff9db4,0xffd66e];
+    for(var ci=0;ci<8;ci++){
+      var a2=ci/8*Math.PI*2;
+      var cab=new THREE.Group();
+      cab.userData.noMerge=true;
+      cab.position.set(Math.cos(a2)*2.55,Math.sin(a2)*2.55,0);
+      box(cab,0.62,0.55,0.55,cabCols[ci],0,-0.42,0);
+      cone(cab,0.48,0.34,0xffffff,0,-0.02,0,4).rotation.y=Math.PI/4;
+      mergeStaticMeshes(cab);
+      ferrisWheel.add(cab); ferrisCabins.push(cab);
+    }
+    mergeStaticMeshes(ferrisWheel);
+    cyl(g,1.35,1.55,0.45,0xf0e6d2,-2.6,0.22,0.8,24);
+    cyl(g,1.15,1.15,0.14,0x8fd0e8,-2.6,0.48,0.8,24);
+    cyl(g,0.16,0.26,1.0,0xf0e6d2,-2.6,0.9,0.8,12);
+    var spray=cone(g,0.75,1.1,0xbfe8f5,-2.6,1.85,0.8,18);
+    spray.material=new THREE.MeshStandardMaterial({color:0xbfe8f5,transparent:true,opacity:0.55,roughness:0.2,depthWrite:false});
+    spray.renderOrder=2;
+    [[-4.5,-2.6],[-2.2,-3.0],[0.2,-3.0],[-4.6,2.5],[4.7,2.3],[0.6,2.8]].forEach(function(p){
+      tree(g,p[0],p[1],1.25,lv===5?'mint':true);
+    });
+    box(g,9.4,0.05,1.4,0xf6ead2,0,0.09,3.15);
+    for(var i4=0;i4<16;i4++){
+      sph(g,0.18,[0xff9db4,0xffd66e,0xffffff,0xb48ce0][i4%4],-4.7+i4*0.62,0.3,2.25);
+    }
+    [[-0.7,-0.7],[0.7,-0.7],[-0.7,0.7],[0.7,0.7]].forEach(function(p){
+      cyl(g,0.07,0.07,1.5,0xc98d5f,-4.3+p[0],0.75,-0.7+p[1],8);
+    });
+    cone(g,1.5,0.85,lv===5?0x2fbfae:0x5fb3a6,-4.3,1.95,-0.7,6);
+    sign(g,lv===5?'未来公園':'中央公園',lv===5?'#2fbfae':'#5fbf77','#ffffff',2.3,0.75,-4.3,2.9,-0.7);
+    bench(g,-1.2,3.05,0); bench(g,2.2,3.05,0);
+    lamp(g,-4.8,3.15); lamp(g,4.8,3.15);
+    if(lv===5){
+      var dome=new THREE.Mesh(new THREE.SphereGeometry(1.9,24,14,0,Math.PI*2,0,Math.PI/2),
+        new THREE.MeshStandardMaterial({color:0xbfe8f5,transparent:true,opacity:0.4,
+          roughness:0.2,side:THREE.DoubleSide,depthWrite:false}));
+      dome.position.set(-2.6,0.1,-2.2); dome.renderOrder=3; g.add(dome);
+      tree(g,-2.6,-2.2,1.0,'mint');
+      glowRing(g,2.9,7.0,-1.6,1.3,0x7fe8c8);
+      solarPanel(g,4.6,1.1,-3.0); solarPanel(g,-4.6,1.1,0.8);
+    }
+  }
+  return g;
+}
+
+function buildCityhall(lv){
+  var g=new THREE.Group();
+  if(lv===1){
+    box(g,4.2,2.5,2.8,0xe8e2d4,0,1.25,-0.4);
+    gable(g,4.9,1.1,3.4,0x5b7a9e,0,2.5,-0.4);
+    for(var c=0;c<4;c++) box(g,0.65,0.7,0.07,0xa8c8dc,-1.5+c*1.0,1.45,1.03);
+    box(g,1.1,1.4,0.09,0x5a4030,0,0.7,1.03);
+    sign(g,'松戸市役所','#5b7a9e','#ffffff',2.7,0.8,0,2.35,1.06);
+    sign(g,'市制施行','#fff3d6','#b07d2b',1.9,0.65,2.9,1.3,1.5);
+    cyl(g,0.06,0.06,1.4,0x8a6a4a,2.9,0.7,1.5,8);
+  } else if(lv===2 || lv===3){
+    /* 現在の市役所。Lv.3では現地建て替えの計画案内が立つ */
+    box(g,4.8,3.6,3.0,0xdfe6ea,0,1.8,-0.4);
+    box(g,5.2,0.35,3.4,0x8a9aab,0,3.75,-0.4);
+    for(var r=0;r<3;r++) for(var c2=0;c2<4;c2++)
+      box(g,0.72,0.62,0.07,0xa8c8dc,-1.65+c2*1.1,1.0+r*0.95,1.13);
+    sign(g,'松戸市役所','#5b7a9e','#ffffff',2.9,0.85,0,3.25,1.16);
+    box(g,2.2,0.9,0.9,0xcfe0ea,0,0.45,1.35);
+    if(lv===2){
+      sign(g,'市民窓口','#fff3d6','#b07d2b',2.0,0.65,-3.1,1.25,1.6);
+      cyl(g,0.06,0.06,1.35,0x8a6a4a,-3.1,0.65,1.6,8);
+      box(g,0.8,0.65,0.8,0xd9a066,2.6,0.33,1.9);
+      box(g,0.65,0.5,0.65,0xc98d5f,3.35,0.25,1.95);
+    } else {
+      /* 計画の看板と、15階建て案の小さな模型 */
+      box(g,3.0,1.7,0.18,0xffffff,-3.0,1.15,1.75);
+      sign(g,'現地建て替え計画','#2f6d9e','#ffffff',2.85,0.72,-3.0,1.62,1.86);
+      sign(g,'基本計画を検討中','#fff3d6','#b07d2b',2.5,0.58,-3.0,0.92,1.86);
+      cyl(g,0.06,0.06,1.0,0x8a6a4a,-4.2,0.5,1.75,8);
+      cyl(g,0.06,0.06,1.0,0x8a6a4a,-1.8,0.5,1.75,8);
+      box(g,1.5,0.35,1.2,0xd6e8f2,3.0,0.18,1.85);
+      box(g,0.72,1.65,0.62,0xe8f2f8,3.0,1.18,1.85);
+      box(g,0.82,0.14,0.72,0x2f6d9e,3.0,2.08,1.85);
+      sign(g,'15階案','#ffffff','#2f6d9e',1.15,0.5,3.0,0.62,2.48);
+    }
+  } else if(lv===4){
+    /* キテミテマツドの隣の仮庁舎（2027年から開く予定） */
+    tower(g,5.2,5.6,3.4,'#e8f2f8','#8fc4e4',6,6,0,-0.5);
+    box(g,6.0,1.3,4.1,0xd6e8f2,0,0.65,-0.35);
+    for(var w=0;w<5;w++) box(g,0.85,0.95,0.08,0xbfe8f5,-2.1+w*1.05,0.65,1.73);
+    sign(g,'仮庁舎','#2f6d9e','#ffffff',3.2,1.0,0,6.35,0.95);
+    sign(g,'キテミテ中心・2027年予定','#fff3d6','#b07d2b',4.3,0.72,0,5.35,1.32);
+    tree(g,-3.3,1.9,1.0,true); tree(g,3.3,1.9,1.0,false);
+    bench(g,-1.6,2.5,0); bench(g,1.6,2.5,0);
+    lamp(g,-2.8,2.8); lamp(g,2.8,2.8);
+    [-3.2,-1.6,1.6,3.2].forEach(function(x,i){
+      cyl(g,0.04,0.04,1.7,0xffffff,x,0.85,3.3,8);
+      box(g,0.55,1.0,0.05,[0xff7d9c,0xffb84d,0x5fbf77,0x4da3d8][i],x+0.3,1.2,3.3);
+    });
+    cyl(g,0.75,0.9,0.36,0xe8dcc4,0,0.18,3.1,18);
+    cyl(g,0.6,0.6,0.12,0x8fd0e8,0,0.4,3.1,18);
+    sph(g,0.24,0xbfe8f5,0,0.9,3.1);
+  } else {
+    /* 元の場所に戻る、地上15階の新市役所（比較検討の計画案） */
+    box(g,6.6,1.9,4.5,0xd8f4e4,0,0.95,-0.35);
+    tower(g,5.4,11.4,3.6,'#e8f8f0','#8fc4e4',6,15,0,-0.5);
+    for(var w5=0;w5<5;w5++) box(g,0.9,1.15,0.08,0xbfe8f5,-2.2+w5*1.1,0.95,1.93);
+    sign(g,'15階建て新市役所（計画）','#2fbfae','#ffffff',5.6,1.05,0,12.15,0.95);
+    sign(g,'元の場所へ戻る','#ffffff','#2f6d9e',3.2,0.72,0,2.45,1.96);
+    tree(g,-3.7,2.2,1.0,true); tree(g,3.7,2.2,1.0,false);
+    bench(g,-1.7,2.8,0); bench(g,1.7,2.8,0);
+    lamp(g,-3.1,3.0); lamp(g,3.1,3.0);
+    [-3.2,-1.6,1.6,3.2].forEach(function(x,i){
+      cyl(g,0.04,0.04,1.7,0xffffff,x,0.85,3.55,8);
+      box(g,0.55,1.0,0.05,[0xff7d9c,0xffb84d,0x5fbf77,0x4da3d8][i],x+0.3,1.2,3.55);
+    });
+    tree(g,-2.0,0,0.75,'mint').position.y=11.75;
+    tree(g,2.0,0,0.75,true).position.y=11.75;
+    solarPanel(g,0,11.95,-0.5);
+    glowRing(g,0,13.25,-0.5,1.45,0x7fe8c8);
+  }
+  var flagX = lv===5 ? 4.15 : 3.1;
+  cyl(g,0.05,0.05,3.4,0xffffff,flagX,1.7,1.6,8);
+  box(g,0.95,0.6,0.05,lv>=3?0x2f6d9e:0x8fd0c8,flagX+0.5,3.05,1.6);
+  tree(g,lv===5?-4.25:-3.4,0.6,0.95,lv>=5?'mint':false);
+  if(lv<3) tree(g,3.5,-1.6,0.9,true);
+  return g;
+}
+
+function buildObservatory(lv){
+  var g=new THREE.Group();
+  cyl(g,1.9,2.3,0.5,0xf0e6d2,0,0.25,0,22);
+  cyl(g,0.55,0.9,4.8,0xfff4e0,0,2.85,0,18);
+  cyl(g,0.64,0.64,0.35,0xffb84d,0,4.55,0,18);
+  sign(g,'回転展望台','#f2a007','#ffffff',2.5,0.78,0,1.6,1.95);
+  rotatingRestaurant=new THREE.Group();
+  rotatingRestaurant.userData.noMerge=true;
+  rotatingRestaurant.position.y=5.8;
+  g.add(rotatingRestaurant);
+  var discR = lv===1 ? 1.8 : 2.2;
+  cyl(rotatingRestaurant,discR,discR*0.92,1.0,0xfff0f3,0,0,0,26);
+  var winN = lv===1 ? 12 : 16;
+  for(var i=0;i<winN;i++){
+    var a=i/winN*Math.PI*2;
+    var win=box(rotatingRestaurant,0.62,0.58,0.08,0x9fd4e8,
+      Math.cos(a)*(discR+0.02),0.05,Math.sin(a)*(discR+0.02));
+    win.rotation.y=-a+Math.PI/2;
+    if(lv>=2){
+      var bulb=sph(rotatingRestaurant,0.11,0xfff3b0,
+        Math.cos(a)*(discR+0.12),0.66,Math.sin(a)*(discR+0.12));
+      bulb.material=cachedMaterial('restaurantBulb',function(){
+        return new THREE.MeshStandardMaterial({color:0xfff3b0,
+          emissive:0xffdf80,emissiveIntensity:0.9,roughness:0.4});
+      });
+      bulb.castShadow=false;
+    }
+  }
+  cone(rotatingRestaurant,discR*0.82,1.0,0xe86a92,0,1.0,0,26);
+  sph(rotatingRestaurant,0.24,0xffd66e,0,1.66,0);
+  sign(rotatingRestaurant,'レストラン','#ffffff','#e86a92',1.7,0.62,0,-0.72,discR*0.72);
+  mergeStaticMeshes(rotatingRestaurant);
+  tree(g,-2.9,1.6,0.95,true); tree(g,3.0,1.4,0.95,false);
+  bench(g,0,2.9,0);
+  lamp(g,-2.2,2.7); lamp(g,2.2,2.7);
+  return g;
+}
+function buildKitemite(lv){
+  if(lv<=2) return buildObservatory(lv); /* 回転展望台レストラン（同じ場所） */
+  var g=new THREE.Group();
+  var h = lv===3 ? 4.6 : 6.6;
+  tower(g,6.2,h,3.4,lv===5?'#e8f8f0':'#fff0f3','#a8dcf0',7,lv===3?4:6,0,-0.5);
+  box(g,6.8,1.5,4.0,lv===5?0xd8f4e4:0xffd9e4,0,0.75,-0.4);
+  for(var w=0;w<5;w++) box(g,0.95,1.1,0.08,0xbfe8f5,-2.4+w*1.2,0.75,1.63);
+  var aw=box(g,3.4,0.14,1.1,0xe86a92,0,1.65,1.95); aw.rotation.x=0.22;
+  sign(g,lv===5?'未来のキテミテ':'キテミテマツド',lv===5?'#2fbfae':'#e86a92','#ffffff',4.8,1.15,0,h+0.95,0.85);
+  sign(g,'フード','#fff3d6','#b07d2b',1.6,0.75,-2.5,2.15,1.63);
+  sign(g,'本屋','#e3f0fb','#3f6d9e',1.6,0.75,2.5,2.15,1.63);
+  cyl(g,0.8,0.95,0.38,0xe8dcc4,0,0.19,2.9,18);
+  cyl(g,0.65,0.65,0.12,0x8fd0e8,0,0.42,2.9,18);
+  sph(g,0.26,0xbfe8f5,0,0.95,2.9);
+  tree(g,-3.6,2.2,1.0,true); tree(g,3.6,2.2,1.0,true);
+  lamp(g,-2.2,3.1); lamp(g,2.2,3.1);
+  if(lv>=4){
+    tree(g,-2.2,0,0.75,lv===5?'mint':true).position.y=h+0.35;
+    tree(g,2.2,0,0.75,false).position.y=h+0.35;
+    [-3.2,-1.6,1.6,3.2].forEach(function(x,i){
+      cyl(g,0.04,0.04,1.7,0xffffff,x,0.85,3.3,8);
+      box(g,0.55,1.0,0.05,[0xff7d9c,0xffb84d,0x5fbf77,0x4da3d8][i],x+0.3,1.2,3.3);
+    });
+    bench(g,-1.4,3.2,0); bench(g,1.4,3.2,0);
+    /* 回転展望台の記憶：小さな展望デッキ */
+    cyl(g,0.9,1.0,0.35,0xfff4e0,3.4,h+0.2,-0.5,18);
+    cone(g,0.95,0.6,0xe86a92,3.4,h+0.95,-0.5,18);
+  }
+  if(lv>=5){
+    solarPanel(g,-1.4,h+0.55,-0.5); solarPanel(g,1.2,h+0.55,-0.5);
+    glowRing(g,0,h+2.2,-0.5,1.5,0x7fe8c8);
+    tree(g,-3.8,0.6,0.95,'mint'); tree(g,3.8,0.6,0.95,'mint');
+  }
+  return g;
+}
+
+var BUILDERS={shukuba:buildShukuba,river:buildRiver,tojo:buildTojo,station:buildStation,
+              railway:buildRailway,houses:buildHouses,park:buildPark,
+              cityhall:buildCityhall,kitemite:buildKitemite};
+var pointGroups={};
+POINTS.forEach(function(p){
+  var holder=new THREE.Group(); world.add(holder);
+  pointGroups[p.id]={holder:holder,current:null};
+});
+var pops=[], bounces=[]; /* 拡大縮小アニメーション（鉄道は対象外） */
+function rebuildPoint(id){
+  var slot=pointGroups[id];
+  if(slot.current){
+    /* 旧グループに残った拡大縮小アニメーションを必ず止める。
+       止めないと、切り替わり直後の線路がずれたまま残ることがある */
+    pops=pops.filter(function(a){ return a.g!==slot.current; });
+    bounces=bounces.filter(function(a){ return a.g!==slot.current; });
+    slot.current.scale.set(1,1,1);
+    slot.holder.remove(slot.current);
+    disposeObject(slot.current);
+    slot.current=null;
+  }
+  if(id==='park'){ ferrisWheel=null; ferrisCabins=[]; }
+  if(id==='kitemite'){ rotatingRestaurant=null; }
+  slot.current=BUILDERS[id](levels[id]);
+  mergeStaticMeshes(slot.current);
+  if(id==='railway') slot.current.userData.noScaleAnim=true;
+  shadowDirty=true;
+  slot.current.scale.set(1,1,1);
+  slot.holder.add(slot.current);
+  var pt=pointById(id);
+  if(id==='cityhall' || id==='kitemite'){
+    /* 建物が敷地の中心に来るポイントだけ holder をずらす
+       （鉄道の posByLevel はピンの位置だけ） */
+    var pos=posOf(pt);
+    slot.holder.position.x=pos.x;
+    slot.holder.position.z=pos.z;
+  } else {
+    /* 鉄道などは holder を原点に固定する（ピンの移動で線路を運ばない） */
+    slot.holder.position.x=0;
+    slot.holder.position.z=0;
+  }
+  slot.holder.visible=!!revealed[id];
+  return slot.current;
+}
+
+/* ================= 乗り物・住民 ================= */
+var trains=[], skyTrain=null;
+function makeTrain(cars,color){
+  var g=new THREE.Group();
+  for(var i=0;i<cars;i++){
+    var car=new THREE.Group(); car.position.x=i*3.1; g.add(car);
+    box(car,2.9,1.25,1.5,0xffffff,0,0.95,0);
+    box(car,2.9,0.34,1.54,color,0,0.55,0);
+    box(car,2.95,0.22,1.3,0xd8dee2,0,1.68,0);
+    for(var w=0;w<4;w++){
+      box(car,0.48,0.5,0.05,0x9fd4e8,-1.05+w*0.7,1.12,0.77);
+      box(car,0.48,0.5,0.05,0x9fd4e8,-1.05+w*0.7,1.12,-0.77);
+    }
+    box(car,0.7,0.35,1.2,0x5a6a72,-0.9,0.18,0);
+    box(car,0.7,0.35,1.2,0x5a6a72,0.9,0.18,0);
+  }
+  box(g,0.1,0.6,1.1,0x9fd4e8,-1.48,1.1,0);
+  sph(g,0.13,0xfff3b0,-1.5,0.62,0.45); sph(g,0.13,0xfff3b0,-1.5,0.62,-0.45);
+  mergeStaticMeshes(g);
+  return g;
+}
+function refreshTrains(){
+  trains.forEach(function(t){ scene.remove(t.g); disposeObject(t.g); });
+  trains=[];
+  if(skyTrain){ scene.remove(skyTrain); disposeObject(skyTrain); skyTrain=null; }
+  if(!revealed.railway) return;
+  var lv=levels.railway;
+  var y = lv>=4 ? 2.78 : 0.36;
+  if(lv===1){
+    var t1=makeTrain(1,0x7fb3d5); t1.position.set(-6,y,TRACK_ZMID); scene.add(t1);
+    trains.push({g:t1,speed:3.2,dir:1});
+  } else {
+    var t2=makeTrain(3,0x4da3d8); t2.position.set(-10,y,TRACK_Z1); scene.add(t2);
+    trains.push({g:t2,speed:5.2,dir:1});
+    var t3=makeTrain(3,0x8fd0c8);
+    t3.position.set(12,y,TRACK_Z2); t3.rotation.y=Math.PI; scene.add(t3);
+    trains.push({g:t3,speed:5.2,dir:-1});
+    if(lv>=3){
+      /* 新京成線（Lv.4からは京成松戸線）の電車は右方向へ */
+      var tb=makeTrain(2,lv>=4?0x2fbfae:0xff7d9c);
+      tb.position.set(6,lv>=4?2.78:0.36,branchZ(6));
+      tb.rotation.y=0; /* 線路は一直線なので電車もまっすぐ */
+      scene.add(tb);
+      trains.push({g:tb,speed:4.6,dir:1,branch:true,maxX:lv===3?23.5:32});
+    }
+  }
+  if(lv>=5){
+    /* 空を走る未来鉄道 */
+    skyTrain=new THREE.Group();
+    for(var i=0;i<3;i++){
+      var pod=new THREE.Group(); pod.position.x=i*2.7; skyTrain.add(pod);
+      var body=sph(pod,0.85,0xe8f8f0,0,0.55,0); body.scale.set(1.55,0.72,0.85);
+      box(pod,1.9,0.34,1.06,0x2fbfae,0,0.42,0);
+      box(pod,1.5,0.42,1.1,0x9fd4e8,0,0.78,0);
+      glowRing(pod,0,0.05,0,0.62,0x7fe8c8);
+    }
+    mergeStaticMeshes(skyTrain);
+    skyTrain.position.set(-12,6.25,TRACK_ZMID);
+    scene.add(skyTrain);
+  }
+}
+/* 未来の空の乗り物（第6フェーズで登場） */
+var skyPods=[];
+(function buildSkyPods(){
+  for(var i=0;i<3;i++){
+    var pod=new THREE.Group();
+    var body=sph(pod,0.7,[0xffe3ec,0xe0f8ec,0xe3f0fb][i],0,0,0);
+    body.scale.set(1.5,0.68,0.9);
+    box(pod,1.3,0.4,0.95,0x9fd4e8,0,0.28,0);
+    glowRing(pod,0,-0.42,0,0.55,0x7fe8c8);
+    mergeStaticMeshes(pod);
+    pod.visible=false;
+    scene.add(pod);
+    skyPods.push({g:pod,phase:i*2.1,r:13+i*4.5,h:11.5+i*1.6,speed:0.14+i*0.035});
+  }
+})();
+var boat=null;
+function refreshBoat(){
+  if(boat){ scene.remove(boat); disposeObject(boat); }
+  boat=new THREE.Group();
+  var lv=levels.river;
+  if(lv===1){
+    box(boat,0.9,0.35,2.2,0xa97c50,0,0.25,0);
+    cone(boat,0.45,0.8,0xa97c50,0,0.25,1.45,4).rotation.x=Math.PI/2;
+    cyl(boat,0.04,0.04,1.3,0x8a6a4a,0,0.9,0,8);
+    box(boat,0.05,0.95,0.8,0xfff8e8,0,0.95,0.35);
+    box(boat,0.5,0.4,0.5,0xd9a066,0,0.55,-0.6);
+  } else if(lv===2 || lv===3){
+    box(boat,1.15,0.5,2.9,0xffffff,0,0.35,0);
+    box(boat,1.19,0.25,2.94,0x38b6b0,0,0.22,0);
+    box(boat,0.9,0.65,1.5,0xe3f0fb,0,0.92,-0.2);
+    box(boat,1.0,0.14,1.7,0x38b6b0,0,1.32,-0.2);
+    box(boat,0.6,0.45,0.6,0xa8dcf0,0,0.7,0.95);
+  } else {
+    box(boat,1.5,0.55,3.8,0xffffff,0,0.38,0);
+    box(boat,1.54,0.28,3.84,lv===5?0x2fbfae:0xff7d9c,0,0.24,0);
+    box(boat,1.25,0.75,2.4,lv===5?0xe8f8f0:0xfff0f3,0,1.0,-0.2);
+    for(var i=0;i<4;i++) box(boat,0.05,0.45,0.42,0xa8dcf0,0.64,1.05,-1.05+i*0.58);
+    box(boat,1.4,0.16,2.7,lv===5?0x7fe8c8:0xff9db4,0,1.46,-0.2);
+    cyl(boat,0.05,0.05,1.1,0xffffff,0,1.9,1.2,8);
+    box(boat,0.05,0.4,0.7,0xffd66e,0,2.25,1.55);
+    if(lv===5) glowRing(boat,0,1.75,-0.2,0.85,0x7fe8c8);
+  }
+  mergeStaticMeshes(boat);
+  boat.position.set(-14.4,0.12,-7);
+  scene.add(boat);
+}
+var cars=[];
+function makeCar(color){
+  var g=new THREE.Group();
+  box(g,1.7,0.5,0.85,color,0,0.45,0);
+  box(g,0.95,0.48,0.78,0xeaf6fb,-0.08,0.9,0);
+  [[-0.55,0.44],[0.55,0.44],[-0.55,-0.44],[0.55,-0.44]].forEach(function(p){
+    var w=cyl(g,0.21,0.21,0.14,0x444c52,p[0],0.21,p[1],14); w.rotation.x=Math.PI/2;
+  });
+  sph(g,0.09,0xfff3b0,0.86,0.5,0.26); sph(g,0.09,0xfff3b0,0.86,0.5,-0.26);
+  mergeStaticMeshes(g);
+  return g;
+}
+[[0xff9db4,-6.18,1,2.6,-6],[0x8fd0c8,-5.02,-1,2.3,8],[0xffd66e,-6.18,1,3.1,6],[0xb48ce0,-5.02,-1,2.8,-2]].forEach(function(c){
+  var g=makeCar(c[0]); g.position.set(c[4],0.1,c[1]);
+  if(c[2]<0) g.rotation.y=Math.PI;
+  g.visible=false;
+  scene.add(g); cars.push({g:g,dir:c[2],speed:c[3]});
+});
+
+var walkers=[];
+var skinCols=[0xffd9b3,0xf2c49b,0xe8b088];
+var clothCols=[0xff7d9c,0x4da3d8,0xffb84d,0x5fbf77,0xb48ce0,0x38b6b0,0xff7d5c,0x7fb3d5];
+var hairCols=[0x5a4030,0x333333,0x8a6a4a,0xd98aa5];
+/* 住民34人は1人ずつ部品を持たず、体・頭・髪・脚をまとめて描く */
+var WALKER_COUNT=34;
+var walkerMaterial=cachedMaterial('walker',function(){
+  return new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.88,metalness:0});
+});
+function makeWalkerPart(geometry,count){
+  var mesh=new THREE.InstancedMesh(geometry,walkerMaterial,count);
+  mesh.castShadow=true;
+  mesh.receiveShadow=true;
+  mesh.frustumCulled=false;
+  mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  scene.add(mesh);
+  return mesh;
+}
+var walkerParts={
+  body:makeWalkerPart(cachedGeometry('walkerBody',function(){
+    return new THREE.CylinderGeometry(0.16,0.21,0.52,12);
+  }),WALKER_COUNT),
+  head:makeWalkerPart(cachedGeometry('sph|0.21',function(){
+    return new THREE.SphereGeometry(0.21,16,12);
+  }),WALKER_COUNT),
+  hair:makeWalkerPart(cachedGeometry('sph|0.215',function(){
+    return new THREE.SphereGeometry(0.215,16,12);
+  }),WALKER_COUNT),
+  legs:makeWalkerPart(cachedGeometry('box|0.13|0.3|0.13',function(){
+    return new THREE.BoxGeometry(0.13,0.3,0.13);
+  }),WALKER_COUNT*2)
+};
+var walkerDummy=new THREE.Object3D();
+var walkerColor=new THREE.Color();
+for(var wci=0;wci<WALKER_COUNT;wci++){
+  walkerParts.body.setColorAt(wci,walkerColor.setHex(clothCols[wci%clothCols.length]));
+  walkerParts.head.setColorAt(wci,walkerColor.setHex(skinCols[wci%3]));
+  walkerParts.hair.setColorAt(wci,walkerColor.setHex(hairCols[wci%4]));
+  walkerParts.legs.setColorAt(wci*2,walkerColor.setHex(0x5a6a8a));
+  walkerParts.legs.setColorAt(wci*2+1,walkerColor.setHex(0x5a6a8a));
+}
+Object.keys(walkerParts).forEach(function(k){
+  if(walkerParts[k].instanceColor) walkerParts[k].instanceColor.needsUpdate=true;
+});
+var walkerVisibleLimit=3, carVisibleLimit=0, discoveredCountCache=0, evolvedCountCache=0;
+var expansionPhase=0;
+var WALK_PATHS=[
+  {type:'line',x1:-8.6,z1:-7.4,x2:-1.4,z2:-7.4},           /* 松戸宿・商店街 */
+  {type:'line',x1:-9.9,z1:-8,x2:-9.9,z2:8.5},             /* 川沿い */
+  {type:'line',x1:-4.4,z1:-4.85,x2:4.4,z2:-4.85,phase:2}, /* 駅前広場 */
+  {type:'line',x1:-10.2,z1:9.9,x2:-5.4,z2:9.9,phase:2},   /* 戸定邸（駅の左下） */
+  {type:'line',x1:6.8,z1:-6.3,x2:15.2,z2:-6.3,phase:2},   /* 住宅街 */
+  {type:'circle',cx:11,cz:7.2,r:3.6,phase:3},              /* 競馬場・公園 */
+  {type:'line',x1:18.6,z1:9.7,x2:25.4,z2:9.7,phase:3},    /* 旧市役所エリア（駅の右下） */
+  {type:'line',x1:-10.4,z1:-13.5,x2:-5.2,z2:-13.5,phase:4}, /* 回転展望台・キテミテ（左上） */
+  {type:'circle',cx:-0.6,cz:-15.6,r:2.9,phase:5},          /* 仮庁舎（キテミテの隣） */
+  {type:'line',x1:27.8,z1:-4.85,x2:34.2,z2:-4.85,phase:5}, /* 新松戸駅前 */
+  {type:'line',x1:18.6,z1:-6.1,x2:25.4,z2:-6.1,phase:3}   /* 東エリアの広場 */
+];
+for(var wi=0;wi<WALKER_COUNT;wi++){
+  walkers.push({path:WALK_PATHS[wi%WALK_PATHS.length],shown:false,
+    t:Math.random(),speed:0.028+Math.random()*0.03,phase:Math.random()*6.28});
+}
+function evolvedCount(){
+  var n=0; POINTS.forEach(function(p){ n+=levels[p.id]-1; }); return n;
+}
+function setWalkerPart(part,slot,x,y,z,heading,scaleY){
+  walkerDummy.position.set(x,y,z);
+  walkerDummy.rotation.set(0,heading,0);
+  walkerDummy.scale.set(1,scaleY||1,1);
+  walkerDummy.updateMatrix();
+  part.setMatrixAt(slot,walkerDummy.matrix);
+}
+function hideWalker(i){
+  setWalkerPart(walkerParts.body,i,0,-10,0,0,0.001);
+  setWalkerPart(walkerParts.head,i,0,-10,0,0,0.001);
+  setWalkerPart(walkerParts.hair,i,0,-10,0,0,0.001);
+  setWalkerPart(walkerParts.legs,i*2,0,-10,0,0,0.001);
+  setWalkerPart(walkerParts.legs,i*2+1,0,-10,0,0,0.001);
+}
+for(var whi=0;whi<WALKER_COUNT;whi++) hideWalker(whi);
+var carVisibilityKey='';
+function updateWalkers(time,dt){
+  walkers.forEach(function(w,i){
+    var visible = i<walkerVisibleLimit && (!w.path.phase || currentPhase>=w.path.phase);
+    if(!visible){
+      if(w.shown){ hideWalker(i); w.shown=false; }
+      return;
+    }
+    w.shown=true;
+    w.t=(w.t+w.speed*dt)%1;
+    var tri=w.t<0.5? w.t*2 : 2-w.t*2;
+    var dir=w.t<0.5?1:-1, x,z,heading;
+    if(w.path.type==='line'){
+      x=w.path.x1+(w.path.x2-w.path.x1)*tri;
+      z=w.path.z1+(w.path.z2-w.path.z1)*tri;
+      heading=Math.atan2((w.path.x2-w.path.x1)*dir,(w.path.z2-w.path.z1)*dir);
+    } else {
+      var a=w.t*Math.PI*2;
+      x=w.path.cx+Math.cos(a)*w.path.r;
+      z=w.path.cz+Math.sin(a)*w.path.r*0.62;
+      heading=Math.atan2(-Math.sin(a),Math.cos(a)*0.62);
+    }
+    var bob=Math.abs(Math.sin(time*7+w.phase))*0.07;
+    var sinH=Math.sin(heading), cosH=Math.cos(heading);
+    setWalkerPart(walkerParts.body,i,x,bob+0.5,z,heading,1);
+    setWalkerPart(walkerParts.head,i,x,bob+0.98,z,heading,1);
+    setWalkerPart(walkerParts.hair,i,x-0.03*sinH,bob+1.05,z-0.03*cosH,heading,0.78);
+    setWalkerPart(walkerParts.legs,i*2,x-0.1*cosH,bob+0.15,z+0.1*sinH,heading,1);
+    setWalkerPart(walkerParts.legs,i*2+1,x+0.1*cosH,bob+0.15,z-0.1*sinH,heading,1);
+  });
+  walkerParts.body.instanceMatrix.needsUpdate=true;
+  walkerParts.head.instanceMatrix.needsUpdate=true;
+  walkerParts.hair.instanceMatrix.needsUpdate=true;
+  walkerParts.legs.instanceMatrix.needsUpdate=true;
+  /* 車は高度成長の時代から。表示切替は必要なときだけ */
+  var key=currentPhase+'/'+carVisibleLimit;
+  if(key!==carVisibilityKey){
+    carVisibilityKey=key;
+    cars.forEach(function(c,i){ c.g.visible = i<carVisibleLimit; });
+  }
+  skyPods.forEach(function(pod){
+    var visible=currentPhase>=6;
+    if(pod.g.visible!==visible) pod.g.visible=visible;
+    if(!visible) return;
+    var a=time*pod.speed+pod.phase;
+    pod.g.position.set(9+Math.cos(a)*pod.r, pod.h+Math.sin(time*0.9+pod.phase)*0.5,
+      Math.sin(a)*pod.r*0.55);
+    pod.g.rotation.y=-a;
+  });
+}
+
+/* ================= ピンUI ================= */
+var pinsEl=document.getElementById('pins');
+var pinBtns={};
+POINTS.forEach(function(p){
+  var b=document.createElement('button');
+  b.className='pin'; b.style.setProperty('--c',p.color);
+  b.setAttribute('aria-label',p.name+'を進化させる');
+  b.innerHTML='<span class="badge">進化！</span>'+
+    '<span class="bubble"><span class="pin-name">'+p.name+'</span>'+
+    '<span class="dots"><i></i><i></i><i></i><i></i><i></i></span></span>'+
+    '<span class="tip"></span>';
+  b.addEventListener('click',function(){ evolve(p.id); });
+  pinsEl.appendChild(b);
+  pinBtns[p.id]=b;
+  b._badge=b.querySelector('.badge');
+  b._name=b.querySelector('.pin-name');
+  b._dots=b.querySelectorAll('.dots i');
+  var ring=new THREE.Mesh(cachedGeometry('pinRing',function(){
+      return new THREE.RingGeometry(0.75,1.05,24);
+    }),
+    new THREE.MeshBasicMaterial({color:new THREE.Color(p.color),transparent:true,opacity:0.9,side:THREE.DoubleSide,depthWrite:false,depthTest:false}));
+  ring.rotation.x=-Math.PI/2;
+  var rp=posOf(p);
+  ring.position.set(rp.x,0.16,rp.z);
+  ring.renderOrder=20;
+  scene.add(ring);
+  p._ring=ring;
+});
+function refreshPins(){
+  POINTS.forEach(function(p){
+    var b=pinBtns[p.id], lv=levels[p.id];
+    b._dots.forEach(function(d,i){ d.className = i<lv ? 'on':''; });
+    var ready=!pinActivationLocked && canEvolve(p);
+    var eraDone = lv>=capOf(p) && lv<5;
+    b.classList.toggle('ready',ready);
+    b.classList.toggle('waiting',!pinActivationLocked && !!revealed[p.id] && lv<5 && !ready && !eraDone);
+    if(!b.classList.contains('renaming')) b._name.textContent=pinLabelOf(p);
+    b.setAttribute('aria-label',pinLabelOf(p)+'を進化させる');
+    if(!b.classList.contains('new') && !b.classList.contains('synergy') && !b.classList.contains('renaming')){
+      b._badge.textContent =
+        lv>=5 ? '完成★' : (ready ? '進化！' : '条件待ち');
+    }
+    /* その時代の上限まで育ったピンは消え、次の時代にまた現れる */
+    p._ring.visible = !pinActivationLocked && !!revealed[p.id] && lv<5 && !eraDone && !pendingReveal[p.id];
+    p._ring.material.opacity = ready ? 0.95 : 0.55;
+    var rp2=posOf(p);
+    p._ring.position.set(rp2.x,0.16,rp2.z);
+    pointGroups[p.id].holder.visible = !!revealed[p.id];
+    if(b.offsetWidth>0) b._halfW=b.offsetWidth/2+6;
+  });
+}
+var projV=new THREE.Vector3();
+var viewportW=window.innerWidth, viewportH=window.innerHeight;
+function setPinDisplay(b,display){
+  if(b._display!==display){ b._display=display; b.style.display=display; }
+}
+function layoutPins(){
+  var baseScale=Math.max(0.62,Math.min(1.12,70/distance));
+  POINTS.forEach(function(p){
+    var lv=levels[p.id];
+    var b=pinBtns[p.id];
+    var synergy=b.classList.contains('synergy');
+    var isNew=b.classList.contains('new');
+    var renaming=b.classList.contains('renaming');
+    if(pinActivationLocked && !isNew && !renaming){ setPinDisplay(b,'none'); return; }
+    if(!revealed[p.id] || pendingReveal[p.id]){ setPinDisplay(b,'none'); return; }
+    /* 完成・その時代の上限で消えるピンでも、チェンジ中は消さない。
+       名称がクルッと回って新名称になるアニメーションが終わってから
+       （renaming が外れてから）非表示になる */
+    if(lv>=5 && !synergy && !renaming){ setPinDisplay(b,'none'); return; }
+    if(lv>=capOf(p) && lv<5 && !synergy && !isNew && !renaming){ setPinDisplay(b,'none'); return; }
+    var px=p.x, pz=p.z;
+    if(p.posByLevel){ var q=p.posByLevel[lv-1]; px=q[0]; pz=q[1]; }
+    projV.set(px,p.anchorY[lv-1]+1.35,pz).project(camera); /* 建物の屋根より上に浮かせる */
+    if(projV.z>1){ setPinDisplay(b,'none'); return; }
+    setPinDisplay(b,'flex');
+    /* チェンジ中は新名称で幅が変わるので、そのピンだけ幅を取り直す */
+    if((!b._halfW || renaming) && b.offsetWidth>0) b._halfW=b.offsetWidth/2+6;
+    var waiting=b.classList.contains('waiting');
+    var ready=b.classList.contains('ready');
+    var sx=(projV.x*0.5+0.5)*viewportW;
+    var sy=(-projV.y*0.5+0.5)*viewportH;
+    var isDot=waiting && baseScale<0.72 && !synergy && !isNew && !renaming;
+    if(isDot!==b.classList.contains('dot')) b.classList.toggle('dot',isDot);
+    var scale=baseScale*((ready||renaming)?1.12:0.8);
+    var halfW=(b._halfW||64)*scale+10;
+    sx=Math.max(halfW,Math.min(viewportW-halfW,sx));
+    sy=Math.max(74,Math.min(viewportH-150,sy));
+    /* チェンジ中のピンを最前面に、次に進化できるピン・相乗効果のピン、
+       その次に画面下側のピンを前に */
+    var zIndex=renaming ? 70 : (synergy||isNew) ? 60 : ready ? 50
+      : waiting ? 20+Math.round(sy/40) : 35+Math.round(sy/40);
+    if(b._zIndex!==zIndex){ b._zIndex=zIndex; b.style.zIndex=zIndex; }
+    var transform='translate('+sx.toFixed(1)+'px,'+sy.toFixed(1)+
+      'px) translate(-50%,-100%) scale('+scale.toFixed(3)+')';
+    if(b._transform!==transform){ b._transform=transform; b.style.transform=transform; }
+  });
+}
+
+/* ================= 音 ================= */
+var audioCtx=null;
+function playChime(kind){
+  try{
+    if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==='suspended') audioCtx.resume();
+    var notes = kind==='finale' ? [523,659,784,1047,1319]
+      : kind==='phase' ? [392,523,659,784,1047]
+      : kind==='synergy' ? [784,988,1175,1568]
+      : kind==='unlock' ? [587,880,1175]
+      : [659,880,1175];
+    notes.forEach(function(f,i){
+      var o=audioCtx.createOscillator(), g=audioCtx.createGain();
+      o.type='sine'; o.frequency.value=f;
+      var t=audioCtx.currentTime+i*0.1;
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(0.16,t+0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+0.6);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(t); o.stop(t+0.65);
+    });
+  }catch(e){}
+}
+
+/* ================= パーティクル・演出 ================= */
+var particles=[];
+function burst(x,y,z,n,big){
+  var cols=[0xff7d9c,0xffd66e,0x5fbf77,0x4da3d8,0xb48ce0,0xffffff];
+  for(var i=0;i<n;i++){
+    var m=new THREE.Mesh(cachedGeometry(big?'particleBig':'particleSmall',function(){
+        return new THREE.SphereGeometry(big?0.16:0.12,10,8);
+      }),
+      new THREE.MeshBasicMaterial({color:cols[i%cols.length],transparent:true}));
+    m.position.set(x,y,z); scene.add(m);
+    var a=Math.random()*Math.PI*2, sp=2+Math.random()*3.5;
+    particles.push({m:m,vx:Math.cos(a)*sp,vy:3.5+Math.random()*3.5,vz:Math.sin(a)*sp,life:0,max:1.15});
+  }
+}
+function confetti(){
+  var cols=[0xff7d9c,0xffd66e,0x5fbf77,0x4da3d8,0xb48ce0];
+  for(var i=0;i<150;i++){
+    var m=new THREE.Mesh(cachedGeometry('confetti',function(){
+        return new THREE.BoxGeometry(0.22,0.05,0.34);
+      }),
+      new THREE.MeshBasicMaterial({color:cols[i%cols.length],transparent:true}));
+    m.position.set(-15+Math.random()*48,13+Math.random()*7,-10+Math.random()*20);
+    m.rotation.set(Math.random()*3,Math.random()*3,Math.random()*3);
+    scene.add(m);
+    particles.push({m:m,vx:(Math.random()-0.5)*1.2,vy:-1.6-Math.random(),vz:(Math.random()-0.5)*1.2,
+      life:0,max:4.2,spin:true});
+  }
+}
+function popGroup(group){
+  /* 鉄道のように原点から広がるグループは、拡大縮小すると
+     線路全体が原点へ寄ってずれて見えるため、対象から外す */
+  if(!group || group.userData.noScaleAnim) return;
+  group.scale.set(0.6,0.25,0.6);
+  pops.push({g:group,t:0});
+}
+function easeOutBack(t){ var c=1.9; return 1+ (c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2); }
+
+var fxRings=[], fxBeams=[], fxPillars=[], synergyStars=[], fxMoves=[], landAnims=[];
+var synergyGroup=new THREE.Group(); scene.add(synergyGroup);
+function bounceGroup(group){
+  if(reduced || !group || group.userData.noScaleAnim) return;
+  bounces=bounces.filter(function(b){ return b.g!==group; });
+  bounces.push({g:group,t:0});
+}
+function spawnRing(x,z,color,maxR,delay){
+  if(reduced) return;
+  var m=new THREE.Mesh(cachedGeometry('fxRing',function(){ return new THREE.RingGeometry(0.86,1.0,32); }),
+    new THREE.MeshBasicMaterial({color:color,transparent:true,opacity:0,
+      side:THREE.DoubleSide,depthWrite:false,depthTest:false}));
+  m.rotation.x=-Math.PI/2; m.position.set(x,0.2,z); m.renderOrder=24;
+  scene.add(m);
+  fxRings.push({m:m,t:-(delay||0),maxR:maxR||3.2});
+}
+function spawnPillar(x,z,color){
+  if(reduced) return;
+  var m=new THREE.Mesh(cachedGeometry('fxPillar',function(){ return new THREE.CylinderGeometry(1.15,1.7,9,16,1,true); }),
+    new THREE.MeshBasicMaterial({color:color,transparent:true,opacity:0.34,
+      side:THREE.DoubleSide,depthWrite:false,depthTest:false,blending:THREE.AdditiveBlending}));
+  m.position.set(x,4.5,z); m.renderOrder=24; scene.add(m);
+  fxPillars.push({m:m,t:0});
+}
+function anchorOf(p){
+  var ap=posOf(p);
+  return new THREE.Vector3(ap.x,p.anchorY[levels[p.id]-1]-0.3,ap.z);
+}
+function synergyCurve(a,b){
+  var dist=a.distanceTo(b);
+  var mid=a.clone().add(b).multiplyScalar(0.5);
+  mid.y=Math.max(a.y,b.y)+2.4+dist*0.13;
+  return new THREE.QuadraticBezierCurve3(a,mid,b);
+}
+function playSynergyBeam(syn,partners){
+  var a=anchorOf(partners[0]), b=anchorOf(partners[1]);
+  var curve=synergyCurve(a,b);
+  var link=new THREE.Mesh(new THREE.TubeGeometry(curve,28,0.05,6),
+    new THREE.MeshBasicMaterial({color:syn.color,transparent:true,opacity:0.4,depthWrite:false,depthTest:false}));
+  link.renderOrder=21; synergyGroup.add(link);
+  var apex=curve.getPoint(0.5);
+  var star=new THREE.Mesh(cachedGeometry('synergyStar',function(){ return new THREE.OctahedronGeometry(0.46); }),
+    new THREE.MeshStandardMaterial({color:0xffd66e,emissive:0xf2a007,
+      emissiveIntensity:0.75,roughness:0.35,depthTest:false,transparent:true}));
+  star.renderOrder=22;
+  star.position.copy(apex); star.castShadow=false;
+  synergyGroup.add(star);
+  synergyStars.push({m:star,baseY:apex.y,phase:Math.random()*6.28});
+  if(reduced) return;
+  var beam=new THREE.Mesh(new THREE.TubeGeometry(curve,32,0.13,8),
+    new THREE.MeshBasicMaterial({color:0xffd66e,transparent:true,opacity:0.95,
+      depthWrite:false,depthTest:false,blending:THREE.AdditiveBlending}));
+  beam.renderOrder=23; scene.add(beam);
+  var travelers=[];
+  for(var i=0;i<7;i++){
+    var s=new THREE.Mesh(cachedGeometry('sph|0.2',function(){ return new THREE.SphereGeometry(0.2,12,10); }),
+      new THREE.MeshBasicMaterial({color:i%2?0xffffff:0xffb84d,transparent:true}));
+    s.renderOrder=6; scene.add(s);
+    travelers.push({m:s,phase:i/7});
+  }
+  fxBeams.push({beam:beam,travelers:travelers,curve:curve,t:0,dur:1.7});
+  partners.forEach(function(p){
+    var sp=posOf(p);
+    spawnRing(sp.x,sp.z,0xf2b234,3.6,0);
+    spawnRing(sp.x,sp.z,syn.color,2.6,0.18);
+    burst(sp.x,p.anchorY[levels[p.id]-1]+0.2,sp.z,22,true);
+    /* メッセージ表示中は建物も跳ねさせず、ピンが静かに見えるようにする */
+  });
+  burst(apex.x,apex.y,apex.z,26,true);
+}
+function moveHolder(holder,from,to){
+  holder.position.set(from.x,0,from.z);
+  if(reduced){ holder.position.set(to.x,0,to.z); return; }
+  fxMoves=fxMoves.filter(function(m){ return m.g!==holder; });
+  fxMoves.push({g:holder,from:{x:from.x,z:from.z},to:{x:to.x,z:to.z},t:0,dur:2.7,trail:0});
+}
+function riseLand(land,followers){
+  land.visible=true;
+  land.position.y=-6.5;
+  followers.forEach(function(h){ h.position.y=-6.5; });
+  if(reduced){
+    land.position.y=0;
+    followers.forEach(function(h){ h.position.y=0; });
+    return;
+  }
+  landAnims.push({g:land,followers:followers,t:0,dur:2.9});
+}
+function removeFxMesh(mesh){
+  scene.remove(mesh);
+  disposeObject(mesh);
+}
+function clearSynergyVisuals(){
+  while(synergyGroup.children.length){
+    var child=synergyGroup.children[0];
+    synergyGroup.remove(child);
+    disposeObject(child);
+  }
+  synergyStars=[];
+  fxBeams.forEach(function(f){
+    removeFxMesh(f.beam);
+    f.travelers.forEach(function(t){ removeFxMesh(t.m); });
+  });
+  fxBeams=[];
+  fxRings.forEach(function(r){ removeFxMesh(r.m); }); fxRings=[];
+  fxPillars.forEach(function(p){ removeFxMesh(p.m); }); fxPillars=[];
+  bounces.forEach(function(b){ b.g.scale.set(1,1,1); }); bounces=[];
+  fxMoves=[]; landAnims=[];
+}
+function updateEffects(dt){
+  var i;
+  for(i=bounces.length-1;i>=0;i--){
+    var b=bounces[i]; b.t+=dt/0.75;
+    if(b.t>=1){ b.g.scale.set(1,1,1); bounces.splice(i,1); }
+    else{
+      var s=Math.sin(b.t*Math.PI);
+      b.g.scale.set(1+0.045*s,1+0.13*s,1+0.045*s);
+    }
+  }
+  for(i=fxRings.length-1;i>=0;i--){
+    var r=fxRings[i]; r.t+=dt/1.15;
+    if(r.t<0) continue;
+    if(r.t>=1){ removeFxMesh(r.m); fxRings.splice(i,1); continue; }
+    var rs=0.6+r.t*r.maxR;
+    r.m.scale.set(rs,rs,1);
+    r.m.material.opacity=0.85*(1-r.t);
+  }
+  for(i=fxPillars.length-1;i>=0;i--){
+    var p=fxPillars[i]; p.t+=dt/1.5;
+    if(p.t>=1){ removeFxMesh(p.m); fxPillars.splice(i,1); continue; }
+    p.m.material.opacity=0.34*Math.sin(Math.min(1,p.t)*Math.PI);
+    p.m.scale.x=p.m.scale.z=1+p.t*0.7;
+  }
+  for(i=fxBeams.length-1;i>=0;i--){
+    var f=fxBeams[i]; f.t+=dt;
+    var ft=f.t/f.dur;
+    if(ft>=1){
+      removeFxMesh(f.beam);
+      f.travelers.forEach(function(t){ removeFxMesh(t.m); });
+      fxBeams.splice(i,1); continue;
+    }
+    f.beam.material.opacity=0.95*Math.sin(Math.min(1,ft*1.15)*Math.PI*0.5)*(1-ft*ft);
+    f.travelers.forEach(function(t){
+      var u=(f.t*0.85+t.phase)%1;
+      t.m.position.copy(f.curve.getPoint(u));
+      var sc=0.7+Math.sin(u*Math.PI)*0.8;
+      t.m.scale.setScalar(sc);
+      t.m.material.opacity=1-ft*0.6;
+    });
+  }
+  for(i=fxMoves.length-1;i>=0;i--){
+    var mv=fxMoves[i]; mv.t+=dt/mv.dur;
+    if(mv.t>=1){
+      mv.g.position.set(mv.to.x,0,mv.to.z);
+      spawnRing(mv.to.x,mv.to.z,0x5b7a9e,3.6,0);
+      burst(mv.to.x,2.5,mv.to.z,30,true);
+      fxMoves.splice(i,1); continue;
+    }
+    var e=mv.t<0.5 ? 2*mv.t*mv.t : 1-Math.pow(-2*mv.t+2,2)/2;
+    mv.g.position.x=mv.from.x+(mv.to.x-mv.from.x)*e;
+    mv.g.position.z=mv.from.z+(mv.to.z-mv.from.z)*e;
+    mv.g.position.y=Math.sin(mv.t*Math.PI)*2.4;
+    mv.trail+=dt;
+    if(mv.trail>0.16){
+      mv.trail=0;
+      burst(mv.g.position.x,0.6,mv.g.position.z,4,false);
+    }
+  }
+  for(i=landAnims.length-1;i>=0;i--){
+    var la=landAnims[i]; la.t+=dt/la.dur;
+    if(la.t>=1){
+      la.g.position.y=0;
+      la.followers.forEach(function(h){ h.position.y=0; });
+      landAnims.splice(i,1); continue;
+    }
+    var lt=Math.min(1,la.t);
+    var le=lt*lt*(3-2*lt); /* ゆっくり浮かび上がる */
+    var ly=-6.5+6.5*le;
+    la.g.position.y=ly;
+    la.followers.forEach(function(h){ h.position.y=ly; });
+  }
+  synergyStars.forEach(function(s){
+    s.m.rotation.y+=dt*1.6;
+    if(!reduced) s.m.position.y=s.baseY+Math.sin(elapsed*2+s.phase)*0.18;
+  });
+}
+
+/* ================= 進化・フェーズのロジック ================= */
+var panel=document.getElementById('panel'),
+    panelTitle=document.getElementById('panelTitle'),
+    panelText=document.getElementById('panelText'),
+    panelNext=document.getElementById('panelNext'),
+    panelHint=document.getElementById('panelHint'),
+    eventBanner=document.getElementById('eventBanner');
+var shownPop=700, targetPop=700;
+var busy=false, gameGen=0;
+var pendingReveal={}, phaseTransitioning=false;
+var pinActivationLocked=false;
+function lockPinActivation(){
+  pinActivationLocked=true;
+  document.body.classList.add('event-sequence');
+}
+function unlockPinActivation(){
+  pinActivationLocked=false;
+  document.body.classList.remove('event-sequence');
+  document.body.classList.remove('synergy-on');
+  refreshPins();
+}
+
+function totalPop(){
+  var s=700;
+  POINTS.forEach(function(p){ s+=p.pop[levels[p.id]-1]; });
+  SYNERGIES.forEach(function(syn){ if(discovered[syn.id]) s+=syn.bonus; });
+  return s;
+}
+var statusEls={
+  devPct:document.getElementById('devPct'),
+  devBar:document.getElementById('devBar'),
+  comboCount:document.getElementById('comboCount'),
+  phaseName:document.getElementById('phaseName'),
+  eraDots:document.getElementById('eraDots'),
+  goalLine:document.getElementById('goalLine'),
+  pop:document.getElementById('pop')
+};
+function refreshStatus(){
+  evolvedCountCache=evolvedCount();
+  discoveredCountCache=Object.keys(discovered).length;
+  walkerVisibleLimit=3+evolvedCountCache+discoveredCountCache;
+  carVisibleLimit=currentPhase>=4 ? Math.min(cars.length,2+Math.floor(evolvedCountCache/8)) : 0;
+  updateShadowBounds();
+  var pct=Math.round(evolvedCountCache/(POINTS.length*4)*100);
+  statusEls.devPct.textContent=pct+'%';
+  statusEls.devBar.style.width=pct+'%';
+  statusEls.comboCount.textContent=discoveredCountCache+'/'+SYNERGIES.length;
+  targetPop=totalPop();
+  var phase=PHASES[currentPhase-1];
+  statusEls.phaseName.innerHTML=
+    '<span class="phaseNo">第'+currentPhase+'フェーズ</span> '+phase.name;
+  var progress=phaseProgress();
+  var dotsHtml='';
+  for(var i=1;i<=6;i++){
+    if(i>1) dotsHtml+='<span class="'+(i<=currentPhase?'done':'')+'"></span>';
+    var dotCls=i<currentPhase?'done':(i===currentPhase?'now':
+      (i===currentPhase+1 && progress>=0.5 ? 'next' : ''));
+    dotsHtml+='<i class="'+dotCls+'" title="'+PHASES[i-1].name+'"></i>';
+  }
+  statusEls.eraDots.innerHTML=dotsHtml;
+  var goals=phaseGoals(currentPhase);
+  var met=goals.filter(function(g){ return levels[g.point.id]>=g.level; }).length;
+  var goalLine=statusEls.goalLine;
+  if(currentPhase>=6 && met>=goals.length){
+    goalLine.textContent='未来の松戸が完成しました ★';
+  } else if(currentPhase===5 && met>=goals.length){
+    goalLine.textContent='未来の扉：相乗効果 '+discoveredCountCache+'/'+FUTURE_SYNERGY_NEED;
+  } else {
+    goalLine.textContent='この時代の目標 '+met+'/'+goals.length+
+      (currentPhase<6
+        ? (met===goals.length-1 ? '（次の時代の気配…）' : '（次の時代へ）')
+        : '');
+  }
+  /* 目標に近づくほど、次の時代の空の色へ少しずつ寄っていく */
+  if(!phaseTransitioning){
+    atmo.rate=0.85;
+    setAtmosphere(currentPhase,progress,false);
+  }
+}
+/* ---- 時代の雰囲気：目標に近づくと次の時代へ少しずつ寄っていく ---- */
+var atmo={cur:null,target:null,rate:0.9,settled:true,applyTimer:0};
+var ROAD_DIRT=new THREE.Color(0xd9c49a), ROAD_ASPHALT=new THREE.Color(0x9aa5b1);
+function parseTint(str){
+  var m=str.match(/[\d.]+/g).map(Number);
+  return [m[0],m[1],m[2],m[3]===undefined?1:m[3]];
+}
+function atmoValues(phase,progress){
+  var a=PHASES[phase-1];
+  var b=PHASES[Math.min(5,phase)];
+  var blend = phase>=6 ? 0 : Math.max(0,Math.min(1,progress))*0.62;
+  function lerpCol(ha,hb){ return new THREE.Color(ha).lerp(new THREE.Color(hb),blend); }
+  var skyA=a.sky.match(/#[0-9a-fA-F]{6}/g), skyB=b.sky.match(/#[0-9a-fA-F]{6}/g);
+  var tintA=parseTint(a.tint), tintB=parseTint(b.tint);
+  return {
+    sky:skyA.map(function(c,i){ return lerpCol(c,skyB[i]); }),
+    tint:tintA.map(function(v,i){ return v+(tintB[i]-v)*blend; }),
+    fog:lerpCol(a.fog,b.fog),
+    sun:lerpCol(a.sun,b.sun),
+    sunPos:a.sunPos.map(function(v,i){ return v+(b.sunPos[i]-v)*blend; }),
+    hemi:a.hemi+(b.hemi-a.hemi)*blend,
+    /* 街道の舗装も、昭和のはじめが近づくにつれて少しずつ進む */
+    paving: phase>=3 ? 1 : (phase===2 ? Math.max(0,Math.min(1,progress)) : 0)
+  };
+}
+function cloneAtmo(v){
+  return { sky:v.sky.map(function(c){ return c.clone(); }), tint:v.tint.slice(),
+    fog:v.fog.clone(), sun:v.sun.clone(), sunPos:v.sunPos.slice(),
+    hemi:v.hemi, paving:v.paving };
+}
+function applyAtmo(v){
+  document.body.style.background='linear-gradient(180deg,'+
+    v.sky[0].getStyle()+' 0%,'+v.sky[1].getStyle()+' 55%,'+v.sky[2].getStyle()+' 100%)';
+  /* 全画面の色被せ（ガスって見える原因）は使わない */
+  if(scene.fog) scene.fog.color.copy(v.fog);
+  sun.color.copy(v.sun);
+  sun.position.set(shadowCenter.x+v.sunPos[0],v.sunPos[1],shadowCenter.z+v.sunPos[2]);
+  shadowDirty=true;
+  hemi.intensity=v.hemi;
+  if(mainRoad){
+    mainRoad.material.color.copy(ROAD_DIRT).lerp(ROAD_ASPHALT,v.paving);
+    if(mainRoadDashMesh){
+      mainRoadDashMesh.visible=v.paving>0.12;
+      mainRoadDashMesh.material.opacity=v.paving;
+    }
+  }
+}
+function setAtmosphere(phase,progress,snap){
+  atmo.target=atmoValues(phase,progress||0);
+  if(snap || reduced || !atmo.cur){
+    atmo.cur=cloneAtmo(atmo.target);
+    atmo.settled=true;
+    atmo.applyTimer=0;
+    applyAtmo(atmo.cur);
+  } else {
+    atmo.settled=false;
+  }
+}
+function atmoDifference(c,t){
+  var max=0;
+  function colorDiff(a,b){
+    max=Math.max(max,Math.abs(a.r-b.r),Math.abs(a.g-b.g),Math.abs(a.b-b.b));
+  }
+  c.sky.forEach(function(col,i){ colorDiff(col,t.sky[i]); });
+  colorDiff(c.fog,t.fog);
+  colorDiff(c.sun,t.sun);
+  max=Math.max(max,Math.abs(c.hemi-t.hemi),Math.abs(c.paving-t.paving));
+  c.sunPos.forEach(function(v,i){ max=Math.max(max,Math.abs(v-t.sunPos[i])/40); });
+  return max;
+}
+function updateAtmosphere(dt){
+  if(!atmo.cur || !atmo.target || atmo.settled) return;
+  var c=atmo.cur, t=atmo.target;
+  /* 十分近づいたら止める。止めないと全画面の背景を毎フレーム塗り直してしまう */
+  if(atmoDifference(c,t)<0.0025){
+    atmo.cur=cloneAtmo(t);
+    atmo.settled=true;
+    applyAtmo(atmo.cur);
+    return;
+  }
+  var k=1-Math.exp(-dt*atmo.rate);
+  c.sky.forEach(function(col,i){ col.lerp(t.sky[i],k); });
+  c.tint=c.tint.map(function(v,i){ return v+(t.tint[i]-v)*k; });
+  c.fog.lerp(t.fog,k); c.sun.lerp(t.sun,k);
+  c.sunPos=c.sunPos.map(function(v,i){ return v+(t.sunPos[i]-v)*k; });
+  c.hemi+=(t.hemi-c.hemi)*k;
+  c.paving+=(t.paving-c.paving)*k;
+  /* 空の色の反映は約20回/秒で十分滑らか */
+  atmo.applyTimer+=dt;
+  if(atmo.applyTimer>=0.05){
+    atmo.applyTimer=0;
+    applyAtmo(c);
+  }
+}
+function applyAtmosphere(phase){ setAtmosphere(phase,0,true); }
+/* その時代の目標への進み具合 0〜1（予兆の強さ） */
+function phaseProgress(){
+  var goals=phaseGoals(currentPhase);
+  if(!goals.length) return 0;
+  var sum=0;
+  goals.forEach(function(g){
+    var prevCap=currentPhase>1 ? g.point.caps[currentPhase-2] : 1;
+    var span=Math.max(1,g.level-prevCap);
+    sum+=Math.max(0,Math.min(1,(levels[g.point.id]-prevCap)/span));
+  });
+  var prog=sum/goals.length;
+  if(currentPhase===5){
+    prog=prog*0.7+Math.min(1,discoveredCountCache/FUTURE_SYNERGY_NEED)*0.3;
+  }
+  return prog;
+}
+function showPanel(titleHTML,text,next){
+  panelTitle.innerHTML=titleHTML;
+  panelText.textContent=text;
+  panelNext.textContent=next||'';
+  panel.classList.remove('pop'); void panel.offsetWidth; panel.classList.add('pop');
+}
+function needMet(need){
+  for(var k in need) if(levels[k]<need[k]) return false;
+  return true;
+}
+function updateHint(){
+  var goals=phaseGoals(currentPhase);
+  var remaining=goals.filter(function(g){ return levels[g.point.id]<g.level; });
+  if(!remaining.length){
+    if(currentPhase<6){
+      panelHint.textContent='この時代の目標を達成しました！';
+    } else {
+      panelHint.textContent='すべてのピンと相乗効果が完成しました ★';
+    }
+    return;
+  }
+  var readyGoal=remaining.filter(function(g){ return canEvolve(g.point); })[0];
+  if(readyGoal){
+    panelHint.textContent='目標：'+pinLabelOf(readyGoal.point)+'を Lv.'+readyGoal.level+
+      ' まで育てよう（あと'+remaining.length+'か所）'+
+      (remaining.length===1 && currentPhase<6
+        ? '。空の色が少しずつ変わってきました…' : '');
+    return;
+  }
+  var waiting=remaining[0];
+  var missing=missingReq(waiting.point);
+  if(missing.length){
+    panelHint.textContent='目標：'+pinLabelOf(waiting.point)+'の進化には '+
+      missing.map(function(m){ return pinLabelOf(pointById(m.id))+' Lv.'+m.need; }).join('＋')+
+      ' が必要です。';
+    return;
+  }
+  panelHint.textContent='跳ねているピンをタップして進化させよう。';
+}
+function showBanner(kind,kindLabel,title,sub){
+  document.body.classList.add('banner-on');
+  document.getElementById('eventKind').textContent=kindLabel;
+  document.getElementById('eventTitle').textContent=title;
+  document.getElementById('eventSub').textContent=sub;
+  eventBanner.className='';
+  void eventBanner.offsetWidth;
+  eventBanner.className='show '+kind;
+}
+var bannerFadeTimer=null;
+function hideBanner(){
+  document.body.classList.remove('banner-on');
+  if(!eventBanner.className) return;
+  /* いきなり消さず、ゆっくり薄くなって消える */
+  eventBanner.classList.remove('show');
+  eventBanner.classList.add('fade-out');
+  if(bannerFadeTimer) clearTimeout(bannerFadeTimer);
+  bannerFadeTimer=setTimeout(function(){
+    if(eventBanner.classList.contains('fade-out')) eventBanner.className='';
+  },900);
+}
+
+/* フェーズ切り替え：予兆のあと、建物とピンが順番に変化していく */
+function phaseSequence(phase){
+  var items=[];
+  POINTS.forEach(function(p){
+    if(p.unlockPhase===phase) items.push({point:p,isNew:true});
+    else if(p.unlockPhase<phase && p.caps[phase-1]>p.caps[phase-2]){
+      items.push({point:p,isNew:false});
+    }
+  });
+  items.sort(function(a,b){ return posOf(a.point).x-posOf(b.point).x; });
+  return items;
+}
+function phaseTiming(phase){
+  var steps=phaseSequence(phase).length;
+  var expanding=[0,0,1,1,2,2][phase-1]>expansionPhase ||
+    (phase===4 && northPhase===0); /* 左上エリアの出現 */
+  if(reduced) return {prelude:1500,base:200,interval:160,steps:steps,finale:4300,
+    total:1500+200+steps*160+4300};
+  var interval=steps>6?840:1000;
+  var base=expanding?1350:780;
+  /* 予兆バナーも、最後の時代名バナーも、読み終わるまで残す */
+  return {prelude:2900,base:base,interval:interval,steps:steps,finale:5300,
+    total:2900+base+steps*interval+5300};
+}
+function enterPhase(phase,gen){
+  currentPhase=phase;
+  /* 空の色は予兆から引き継いで、ゆっくり新しい時代の色へ */
+  atmo.rate=0.95;
+  setAtmosphere(phase,0,false);
+  var newPoints=POINTS.filter(function(p){ return p.unlockPhase===phase; });
+  var timing=phaseTiming(phase); /* 拡張前の状態で所要時間を決める */
+  var newExpansion=[0,0,1,1,2,2][phase-1];
+  var expanding=newExpansion>expansionPhase;
+  if(expanding){
+    expansionPhase=newExpansion;
+    applyExpansionCamera(expansionPhase);
+    refreshExpansionRail();
+    var followers=[];
+    if(phase===3){
+      /* 旧市役所の建物は土地と一緒にゆっくり現れる（ピンはあとで） */
+      revealed.cityhall=true;
+      rebuildPoint('cityhall');
+      followers=[pointGroups.cityhall.holder];
+    }
+    riseLand(expansionLands[expansionPhase-1],followers);
+  }
+  if(phase===4 && northPhase===0){
+    /* 左上エリアが現れ、回転展望台も一緒に浮かび上がる */
+    northPhase=1;
+    applyNorthCamera();
+    revealed.kitemite=true;
+    rebuildPoint('kitemite');
+    riseLand(northLand,[pointGroups.kitemite.holder]);
+  }
+  /* 新ピンも、進化できるようになった既存の場所も、1つずつ順番に */
+  var items=phaseSequence(phase);
+  items.forEach(function(it){ pendingReveal[it.point.id]=true; });
+  refreshPins();
+  refreshStatus();
+  items.forEach(function(it,idx){
+    setTimeout(function(){
+      if(gen!==gameGen) return;
+      var p=it.point;
+      delete pendingReveal[p.id];
+      if(it.isNew && !revealed[p.id]){
+        revealed[p.id]=true;
+        rebuildPoint(p.id);
+        popGroup(pointGroups[p.id].current);
+      }
+      var b=pinBtns[p.id];
+      b.classList.add('new');
+      b._badge.textContent=it.isNew?'NEW!':'進化！';
+      var pp=posOf(p);
+      spawnPillar(pp.x,pp.z,new THREE.Color(p.color).getHex());
+      spawnRing(pp.x,pp.z,new THREE.Color(p.color).getHex(),3.8,0.1);
+      burst(pp.x,p.anchorY[levels[p.id]-1],pp.z,it.isNew?30:18,it.isNew);
+      if(p.id!=='railway') bounceGroup(pointGroups[p.id].current);
+      if(it.isNew) playChime('unlock');
+      refreshPins();
+    },timing.base+idx*timing.interval);
+  });
+  if(phase===2) refreshTrains();
+  /* 全部そろってから、時代の名前を大きく知らせる */
+  setTimeout(function(){
+    if(gen!==gameGen) return;
+    phaseTransitioning=false;
+    var ph=PHASES[phase-1];
+    var sub=ph.desc;
+    if(newPoints.length){
+      sub+=' 新しいピン：'+newPoints.map(function(p){ return pinLabelOf(p); }).join('・');
+    }
+    if(phase===4) sub+=' 駅の西側に新しいエリアが現れました。';
+    if(phase===5) sub+=' 新松戸駅のエリアが現れました。';
+    if(phase===6) sub+=' 相乗効果 '+Object.keys(discovered).length+'個の集大成で未来が開きました。';
+    showBanner('phase p'+phase,'歴史フェーズが切り替わった！',
+      '第'+phase+'フェーズ「'+ph.name+'」',sub);
+    showPanel('第'+phase+'フェーズ <span class="lv">「'+ph.name+'」</span>',ph.desc,
+      newPoints.length
+        ? '新しいピン「'+newPoints.map(function(p){ return pinLabelOf(p); }).join('」「')+'」を育てよう。'
+        : '跳ねているピンをタップして、未来へ進化させよう。');
+    playChime(phase>=6?'finale':'phase');
+    if(phase>=6) confetti();
+    refreshStatus();
+  },timing.base+items.length*timing.interval+260);
+}
+
+/* フェーズ切り替え：カレンダーがパラパラめくれる演出 */
+var CALENDAR_PAGES={
+  2:[['江戸時代','宿場町の時代'],['明治','1884年'],['明治','戸定邸'],['明治','1896年 松戸駅'],['明治の時代','鉄道のまちへ']],
+  3:[['明治','1907年 松戸競馬場'],['大正','1919年 陸軍工兵学校'],['昭和','1936年 常磐線電化'],['昭和','1943年 市制施行'],['昭和のはじめ','松戸市誕生']],
+  4:[['昭和のはじめ',''],['昭和','1955年 新京成線全通'],['昭和','1966年 中央公園'],['昭和','1974年 伊勢丹・回転レストラン'],['高度成長の時代','ぐんぐん発展']],
+  5:[['高度成長の時代',''],['昭和','1973年 武蔵野線・新松戸駅'],['平成','2019年 キテミテマツド'],['令和','2025年 京成松戸線へ改称'],['今の松戸','仮庁舎は2027年予定']],
+  6:[['今の松戸',''],['計画案','15階建て新市役所'],['未来','空の鉄道'],['未来','緑の駅前'],['未来の松戸','歴史と未来の街']]
+};
+var calendarTimer=null;
+function showCalendarFlip(toPhase,gen){
+  var cal=document.getElementById('calendarFlip');
+  var pages=CALENDAR_PAGES[toPhase]||[];
+  cal.innerHTML='';
+  pages.forEach(function(pg,i){
+    var d=document.createElement('div');
+    d.className='cal-page'+(i===pages.length-1?' last':'');
+    d.style.zIndex=String(pages.length-i);
+    d.style.animationDelay=(i*0.44)+'s';
+    d.innerHTML='<span class="cal-year"></span><span class="cal-era"></span>';
+    d.querySelector('.cal-year').textContent=pg[0];
+    d.querySelector('.cal-era').textContent=pg[1]||pg[0];
+    cal.appendChild(d);
+  });
+  cal.classList.remove('show'); void cal.offsetWidth; cal.classList.add('show');
+  if(calendarTimer) clearTimeout(calendarTimer);
+  calendarTimer=setTimeout(function(){
+    if(gen!==undefined && gen!==gameGen) return;
+    cal.classList.remove('show'); cal.innerHTML='';
+  },reduced?1500:3300);
+}
+function hideCalendarFlip(){
+  var cal=document.getElementById('calendarFlip');
+  cal.classList.remove('show'); cal.innerHTML='';
+  if(calendarTimer) clearTimeout(calendarTimer);
+}
+
+/* イベント（名称変更→相乗効果→フェーズ切り替え→完成）を順番に見せる */
+function runEvents(events,gen){
+  if(gen!==gameGen) return;
+  if(!events.length){ hideBanner(); unlockPinActivation(); busy=false; updateHint(); return; }
+  var ev=events.shift();
+  var dur=reduced?2600:3300; /* 相乗効果のメッセージを読み終わるまで */
+  if(ev.type==='synergy'){
+    document.body.classList.add('synergy-on');
+    var syn=ev.syn;
+    discovered[syn.id]=true;
+    var partners=Object.keys(syn.need).map(pointById);
+    partners.forEach(function(p){
+      var b=pinBtns[p.id];
+      b.classList.add('synergy');
+      b._badge.textContent='相乗！';
+    });
+    playSynergyBeam(syn,partners);
+    playChime('synergy');
+    showBanner('synergy','✦ 相乗効果！ ✦','「'+syn.name+'」',
+      partners.map(function(p){ return pinLabelOf(p); }).join(' × ')+' の組み合わせ');
+    showPanel('相乗効果！ <span class="lv">「'+syn.name+'」</span>',syn.text,
+      '人口が +'+syn.bonus.toLocaleString()+'人 ボーナスで増えました。');
+    refreshStatus();
+  } else if(ev.type==='phase'){
+    /* いきなり切り替えず、まず「○○の時代へ」の予兆を挟む */
+    var timing=phaseTiming(ev.phase);
+    dur=timing.total;
+    phaseTransitioning=true;
+    atmo.rate=reduced?99:0.8;
+    setAtmosphere(ev.phase,0,false);
+    showBanner('phase p'+ev.phase,'時代が移り変わっていく…',
+      '「'+PHASES[ev.phase-1].name+'」へ',
+      'カレンダーがめくれて、時代が進んでいきます。');
+    showCalendarFlip(ev.phase,gen);
+    switchBgm(ev.phase,3200);
+    playChime('unlock');
+    setTimeout(function(){
+      if(gen!==gameGen) return;
+      enterPhase(ev.phase,gen);
+    },timing.prelude);
+  } else if(ev.type==='wait'){
+    dur=ev.dur||1600; hideBanner();
+  } else if(ev.type==='complete'){
+    dur=600;
+    confetti(); playChime('finale');
+    document.getElementById('completeText').textContent=
+      '宿場町の松戸宿から始まり、6つの歴史フェーズを経て、人口'+
+      totalPop().toLocaleString()+'人の未来の松戸になりました。相乗効果は '+
+      Object.keys(discovered).length+'/'+SYNERGIES.length+' すべて発生しました。';
+    document.getElementById('complete').classList.add('show');
+  }
+  setTimeout(function(){
+    if(gen!==gameGen) return;
+    document.body.classList.remove('synergy-on');
+    POINTS.forEach(function(q){
+      pinBtns[q.id].classList.remove('synergy','new');
+    });
+    refreshPins();
+    runEvents(events,gen);
+  },dur);
+}
+
+function evolve(id){
+  var p=pointById(id);
+  if(busy || !revealed[id]){
+    var wb=pinBtns[id];
+    wb.classList.remove('wiggle'); void wb.offsetWidth; wb.classList.add('wiggle');
+    return;
+  }
+  if(levels[id]>=5){
+    showPanel(pinLabelOf(p)+'は <span class="lv">完成★</span>',
+      '「'+p.stages[4].name+'」まで進化しています。','');
+    updateHint();
+    return;
+  }
+  if(levels[id]>=capOf(p)){
+    showPanel(pinLabelOf(p)+'は <span class="lv">この時代では完成</span>',
+      '次の歴史フェーズで、さらに進化できるようになります。','');
+    updateHint();
+    return;
+  }
+  var missing=missingReq(p);
+  if(missing.length){
+    var gb=pinBtns[id];
+    gb.classList.remove('wiggle'); void gb.offsetWidth; gb.classList.add('wiggle');
+    var lines=missing.map(function(m){
+      return pinLabelOf(pointById(m.id))+'をもう少し育てよう（Lv.'+m.need+'が必要）';
+    });
+    showPanel(pinLabelOf(p)+'は <span class="lv">条件待ち</span>',
+      lines.join('。')+'。',
+      '跳ねているピンが、今すぐ進化できるピンです。');
+    missing.forEach(function(m){
+      var mb=pinBtns[m.id];
+      mb.classList.add('hint-pulse');
+      var mp=posOf(pointById(m.id));
+      spawnRing(mp.x,mp.z,0x4da3d8,3.2,0);
+      setTimeout(function(){ mb.classList.remove('hint-pulse'); },3400);
+    });
+    updateHint();
+    return;
+  }
+  busy=true;
+  var gen=gameGen;
+  var oldLabel=pinLabelOf(p);
+  var oldPos=posOf(p);
+  levels[id]++;
+  var lv=levels[id];
+  var newLabel=pinLabelOf(p);
+  var group=rebuildPoint(id);
+  var newPos=posOf(p);
+  /* 建物そのものが移転するのは市役所だけ。鉄道はピンの位置が
+     変わるだけで、線路は固定したまま新京成が現れる。 */
+  var movedBuilding=(id==='cityhall' &&
+    (oldPos.x!==newPos.x || oldPos.z!==newPos.z));
+  if(movedBuilding){
+    moveHolder(pointGroups[id].holder,oldPos,newPos);
+    spawnPillar(newPos.x,newPos.z,0x5b7a9e);
+  } else if(!reduced && id!=='railway') popGroup(group);
+  var ep=posOf(p);
+  burst(ep.x,p.anchorY[lv-1]-0.6,ep.z,lv===5?46:26,lv===5);
+  spawnRing(ep.x,ep.z,new THREE.Color(p.color).getHex(),3.0,0);
+  if(id==='railway'){
+    refreshTrains(); refreshExpansionRail();
+    if(lv===4 && levels.station>=4) rebuildPoint('station'); /* 駅の案内も京成松戸線へ */
+  }
+  if(id==='river') refreshBoat();
+  /* 相乗効果やフェーズ切り替えが続く場合は、次のピンを活性化する前に止める。
+     順番は「進化 → 相乗効果／フェーズ演出 → 演出終了後に次のピン活性化」 */
+  var events=[];
+  /* チェンジの表示と、名称文字の回転アニメーションは別々に判定する。
+     回転は旧名称と新名称の文字が実際に違うときだけ行い、
+     文字が同じ場合はチェンジの場面でも回転させない */
+  var labelTextChanged=(newLabel!==oldLabel);
+  var renamed=labelTextChanged;
+  if(movedBuilding) events.push({type:'wait',dur:reduced?900:3200});
+  SYNERGIES.forEach(function(syn){
+    if(!discovered[syn.id] && needMet(syn.need)){
+      events.push({type:'synergy',syn:syn});
+    }
+  });
+  var synergyAfter=Object.keys(discovered).length+
+    events.filter(function(e){ return e.type==='synergy'; }).length;
+  if(currentPhase<6 && phaseGoalsMet(currentPhase)){
+    if(currentPhase<5 || synergyAfter>=FUTURE_SYNERGY_NEED){
+      events.push({type:'wait',dur:reduced?600:1300});
+      events.push({type:'phase',phase:currentPhase+1});
+    }
+  }
+  var allMax=POINTS.every(function(q){ return levels[q.id]>=5; });
+  if(allMax) events.push({type:'complete'});
+  var hasSequenceEvent=events.some(function(e){
+    return e.type==='synergy' || e.type==='phase' || e.type==='complete';
+  });
+  if(hasSequenceEvent) lockPinActivation();
+  var rb=null, nameEl=null;
+  if(renamed){
+    rb=pinBtns[id]; nameEl=rb._name;
+    rb.classList.add('renaming');
+    /* 文字が変わっていないときは name-out / name-in を付けないので、
+       名称は回転せずそのまま表示される */
+    if(labelTextChanged) rb.classList.add('name-out');
+    else rb.classList.remove('name-out','name-in');
+    rb._badge.textContent='チェンジ！';
+    nameEl.textContent=oldLabel;
+  } else {
+    /* 前回の回転用クラスが残っていても、同じ文字では回さない */
+    pinBtns[id].classList.remove('renaming','name-out','name-in');
+  }
+  refreshPins();
+  playChime(lv===5?'synergy':'evolve');
+
+  var stage=p.stages[lv-1];
+  var next;
+  if(lv>=5){
+    next='最終進化しました ★ ピンは消えます。';
+  } else if(lv>=capOf(p)){
+    next='この時代ではここまで。次のフェーズで「'+p.stages[lv].name+'」へ進化します。';
+  } else {
+    var nm=missingReq(p);
+    next='つぎの進化：'+p.stages[lv].name+(nm.length
+      ? '（条件：'+nm.map(function(m){
+          return pinLabelOf(pointById(m.id))+' Lv.'+m.need;
+        }).join('＋')+'）'
+      : '（今すぐ進化できます！）');
+  }
+  showPanel(pinLabelOf(p)+(renamed?'がチェンジ！':'が進化！')+
+    ' <span class="lv">Lv.'+lv+'「'+stage.name+'」</span>',stage.text,next);
+
+  /* 名称文字が回転するアニメーションの長さ。非表示・相乗効果・
+     フェーズ切り替え・次のピン活性化は、すべてこのアニメーションが
+     終わってから実行する。文字が同じ場合は回転自体を行わない */
+  var renameSwapMs=reduced?250:500;   /* 旧名称が裏返り、新名称に切り替わる時刻 */
+  var renameDoneMs=reduced?1100:2100; /* 新名称を見せ終えて renaming を外す時刻 */
+  if(labelTextChanged){
+    /* ピン名称ラベルがクルッと回り、裏返ったところで新名称に切り替わる */
+    setTimeout(function(){
+      if(gen!==gameGen) return;
+      nameEl.textContent=newLabel;
+      rb.classList.remove('name-out'); rb.classList.add('name-in');
+      playChime('unlock');
+    },renameSwapMs);
+    setTimeout(function(){
+      if(gen!==gameGen) return;
+      /* ここで初めて非表示になってよい（完成・時代上限のピンは
+         layoutPins がこの後に消す） */
+      rb.classList.remove('renaming','name-in');
+      refreshPins();
+    },renameDoneMs);
+  }
+  refreshStatus();
+
+  /* 順番は「クリック → 名称文字の回転アニメーション → 非表示・相乗効果
+     などの次の演出」。文字が変わって回転するときは、続く演出がなくても
+     アニメーションが終わるまで次のピン活性化（busy 解除）を待つ。
+     文字が同じで回転しない場合は、その待ち時間も入れない。
+     回転しない相乗効果は、進化の直後にすぐ始める（タイムラグなし） */
+  var firstSynergyAt=events.findIndex(function(e){ return e.type==='synergy'; });
+  var eventDelay = labelTextChanged ? renameDoneMs+250
+    : (!events.length ? (reduced?200:650)
+    : (firstSynergyAt===0 ? 280
+    : (firstSynergyAt>0 ? 500 : (reduced?900:1400))));
+  setTimeout(function(){ runEvents(events,gen); },eventDelay);
+}
+function resetGame(){
+  gameGen++;
+  busy=false;
+  phaseTransitioning=false;
+  pendingReveal={};
+  hideBanner();
+  pinActivationLocked=false;
+  document.body.classList.remove('banner-on');
+  document.body.classList.remove('synergy-on');
+  document.body.classList.remove('event-sequence');
+  hideCalendarFlip();
+  clearSynergyVisuals();
+  currentPhase=1;
+  expansionPhase=0;
+  northPhase=0;
+  targetLookZOffset=0; lookZOffset=0;
+  discovered={};
+  POINTS.forEach(function(p){
+    levels[p.id]=1;
+    revealed[p.id]=p.unlockPhase<=1;
+    pinBtns[p.id].classList.remove('synergy','new','wiggle','hint-pulse','renaming','name-out','name-in');
+    rebuildPoint(p.id);
+    pointGroups[p.id].holder.position.y=0;
+    if(pointGroups[p.id].current) pointGroups[p.id].current.scale.set(1,1,1);
+  });
+  expansionLands.forEach(function(g){ g.visible=false; g.position.y=-6.5; });
+  if(northLand){ northLand.visible=false; northLand.position.y=-6.5; }
+  updateShadowBounds();
+  applyAtmosphere(1);
+  targetLookX=0;
+  if(!userZoomed && typeof baseDistance==='function') targetDistance=baseDistance();
+  refreshTrains(); refreshBoat(); refreshExpansionRail(); refreshPins(); refreshStatus();
+  document.getElementById('complete').classList.remove('show');
+  showPanel('第1フェーズ <span class="lv">「宿場町の時代」</span>',
+    '常磐線は南北から少し傾き、北は右上の方向です。水戸街道の松戸宿（旅籠・茶屋・商店）と、江戸川の矢切の渡し・水運からスタート。大きく跳ねているピンをタップすると5段階に進化します。目標に近づくと空の色が少しずつ変わり、次の時代が近づいてきます。',
+    'まずは松戸宿と江戸川を育てよう。');
+  updateHint();
+  /* タイトル画面に戻り、BGMも元のタイトル曲へクロスフェードで戻す */
+  document.body.classList.remove('started');
+  var ts=document.getElementById('titleScreen');
+  ts.style.display='';
+  void ts.offsetWidth; /* フェードインさせるため一度描画を確定させる */
+  ts.classList.remove('hidden');
+  bgmTitleTried=false;
+  document.getElementById('titleSub').textContent=
+    'ピンをタップして進化させ、6つの歴史フェーズで松戸を育てよう';
+  switchBgm('title',1800);
+}
+/* BGM：タイトル画面は最初に作った20秒ループ曲、ゲーム中は時代ごとの6曲
+   （bgm3版、各24秒ループ）。全曲-18 LUFSに音量をそろえてある。
+   切り替えはクロスフェード。iPhoneでは、タップのタイミングで再生した
+   ことのある音声要素でないと、後から自動で再生を始められない
+   （時代が切り替わるたびにタップ待ちで無音になる）。そのため再生用の
+   要素は2つだけ用意し、最初のタップで両方を解錠して使い回す。
+   iPhoneではaudio.volumeが効かないため、音量はWeb Audioのゲインで調整する。 */
+var BGM_TRACKS={
+  title:'./bgm-1.mp3',
+  1:'./bgm-2.mp3',
+  2:'./bgm-3.mp3',
+  3:'./bgm-4.mp3',
+  4:'./bgm-5.mp3',
+  5:'./bgm-6.mp3',
+  6:'./bgm-7.mp3'
+};
+var BGM_NAMES={title:'タイトル曲',1:'宿場町の時代の曲',2:'明治の時代の曲',
+  3:'昭和のはじめの曲',4:'高度成長の時代の曲',5:'今の松戸の曲',6:'未来の松戸の曲'};
+var BGM_VOLUME=0.32; /* -18 LUFSの曲を、聞き取れる大きさで流す */
+var bgmOn=true, bgmStarted=false, bgmTitleTried=false;
+var bgmDesiredKey='title';
+var bgmCurrent=null;  /* 再生中の曲 {key,audio,gain} */
+var bgmOutgoing=null; /* フェードアウト中の曲 */
+var bgmFadeTimer=null;
+var bgmDecks=[];      /* 解錠済みの再生デッキ2つを使い回す */
+function bgmSetLevel(entry,level){
+  if(!entry) return;
+  level=Math.max(0,Math.min(1,level));
+  if(entry.gain) entry.gain.gain.value=level;
+  else entry.audio.volume=level;
+}
+function bgmLevel(entry){
+  return entry.gain ? entry.gain.gain.value : entry.audio.volume;
+}
+function bgmRelease(entry){
+  if(!entry) return;
+  if(entry.retryTimer){ clearTimeout(entry.retryTimer); entry.retryTimer=null; }
+  try{ entry.audio.pause(); }catch(e){}
+  entry.key=null;
+  entry.inUse=false;
+}
+function bgmCreateDeck(){
+  var audio=new Audio();
+  audio.loop=true;
+  audio.preload='auto';
+  var entry={key:null,loadedKey:null,preloadKey:null,inUse:false,unlocked:false,
+    audio:audio,gain:null,retries:0,retryTimer:null};
+  /* 読み込みに失敗したら、現在の曲である間は再試行する */
+  audio.addEventListener('error',function(){ bgmScheduleRetry(entry); });
+  audio.addEventListener('canplay',function(){ entry.retries=0; });
+  try{
+    if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    bgmResumeCtx();
+    var source=audioCtx.createMediaElementSource(audio);
+    entry.gain=audioCtx.createGain();
+    entry.gain.gain.value=0;
+    source.connect(entry.gain);
+    entry.gain.connect(audioCtx.destination);
+    audio.volume=1;
+  }catch(e){ entry.gain=null; audio.volume=0; }
+  bgmDecks.push(entry);
+  return entry;
+}
+/* 最初のタップで2つのデッキを無音で一度再生して解錠する。
+   以後は時代が切り替わっても、追加のタップなしで次の曲が鳴り始める。 */
+function bgmUnlockDecks(){
+  bgmResumeCtx();
+  while(bgmDecks.length<2) bgmCreateDeck();
+  bgmDecks.forEach(function(deck){
+    if(deck.unlocked || deck.inUse) return;
+    if(!deck.audio.src){
+      deck.audio.src=BGM_TRACKS.title;
+      deck.loadedKey='title';
+    }
+    bgmSetLevel(deck,0);
+    var pr;
+    try{ pr=deck.audio.play(); }catch(e){ return; }
+    if(pr && pr.then){
+      pr.then(function(){
+        deck.unlocked=true;
+        if(!deck.inUse){
+          try{ deck.audio.pause(); deck.audio.currentTime=0; }catch(e){}
+        }
+      }).catch(function(){});
+    }else{
+      deck.unlocked=true;
+      if(!deck.inUse) try{ deck.audio.pause(); }catch(e){}
+    }
+  });
+}
+function bgmFreeDeck(key){
+  var i,deck;
+  for(i=0;i<bgmDecks.length;i++){
+    deck=bgmDecks[i];
+    if(!deck.inUse && deck.preloadKey===key) return deck;
+  }
+  for(i=0;i<bgmDecks.length;i++){
+    if(!bgmDecks[i].inUse) return bgmDecks[i];
+  }
+  /* 両方使用中（クロスフェード中）なら、フェードアウト側を再利用する */
+  if(bgmOutgoing) return bgmOutgoing;
+  return bgmCreateDeck();
+}
+function bgmAssignDeck(deck,key){
+  deck.inUse=true;
+  deck.key=key;
+  deck.preloadKey=null;
+  deck.retries=0;
+  if(deck.loadedKey!==key){
+    deck.audio.src=BGM_TRACKS[key];
+    deck.loadedKey=key;
+  }
+  try{ deck.audio.currentTime=0; }catch(e){}
+  bgmSetLevel(deck,0);
+}
+/* 空いているデッキに次の時代の曲を先読みしておく */
+function bgmPreloadNext(){
+  if(!bgmCurrent || !bgmOn) return;
+  var key=bgmCurrent.key;
+  var nextKey=(key==='title') ? 1 : (typeof key==='number' && key<6 ? key+1 : null);
+  if(nextKey===null) return;
+  for(var i=0;i<bgmDecks.length;i++){
+    var deck=bgmDecks[i];
+    if(deck.inUse) continue;
+    if(deck.loadedKey!==nextKey){
+      deck.audio.src=BGM_TRACKS[nextKey];
+      deck.loadedKey=nextKey;
+      try{ deck.audio.load(); }catch(e){}
+    }
+    deck.preloadKey=nextKey;
+    return;
+  }
+}
+function bgmResumeCtx(){
+  if(audioCtx && audioCtx.state!=='running'){
+    var pr=audioCtx.resume();
+    if(pr && pr.catch) pr.catch(function(){});
+  }
+}
+function bgmScheduleRetry(entry){
+  if(!entry || entry!==bgmCurrent || !bgmOn || !bgmStarted) return;
+  if(entry.retryTimer) return;
+  var delay=Math.min(8000,800*Math.pow(2,entry.retries));
+  entry.retries++;
+  entry.retryTimer=setTimeout(function(){
+    entry.retryTimer=null;
+    if(entry!==bgmCurrent || !bgmOn || !bgmStarted) return;
+    if(entry.audio.error || entry.audio.readyState===0){
+      try{ entry.audio.load(); }catch(e){}
+    }
+    bgmPlay(entry);
+  },delay);
+}
+function bgmPlay(entry){
+  if(!entry) return;
+  bgmResumeCtx();
+  var pr;
+  try{ pr=entry.audio.play(); }catch(e){ bgmScheduleRetry(entry); return; }
+  if(pr && pr.catch) pr.catch(function(){ bgmScheduleRetry(entry); });
+}
+function bgmFadeTo(inEntry,outEntry,fadeMs){
+  if(bgmFadeTimer){ clearInterval(bgmFadeTimer); bgmFadeTimer=null; }
+  var inFrom=inEntry ? bgmLevel(inEntry) : 0;
+  var outFrom=outEntry ? bgmLevel(outEntry) : 0;
+  function finish(){
+    bgmSetLevel(inEntry,BGM_VOLUME);
+    if(inEntry && inEntry===bgmCurrent && bgmOn && inEntry.audio.paused) bgmPlay(inEntry);
+    if(outEntry){
+      bgmRelease(outEntry);
+      if(bgmOutgoing===outEntry) bgmOutgoing=null;
+    }
+    bgmPreloadNext();
+  }
+  if(!fadeMs || fadeMs<50){ finish(); return; }
+  var startedAt=performance.now();
+  bgmFadeTimer=setInterval(function(){
+    var t=Math.min(1,(performance.now()-startedAt)/fadeMs);
+    var angle=t*Math.PI/2;
+    if(inEntry) bgmSetLevel(inEntry,inFrom+(BGM_VOLUME-inFrom)*Math.sin(angle));
+    if(outEntry) bgmSetLevel(outEntry,outFrom*Math.cos(angle));
+    if(t>=1){
+      clearInterval(bgmFadeTimer); bgmFadeTimer=null;
+      finish();
+    }
+  },50);
+}
+function switchBgm(key,fadeMs){
+  bgmDesiredKey=key;
+  /* オフ中・開始前は読み込まない。オンになったときに必要な曲だけ読む */
+  if(!bgmStarted || !bgmOn) return;
+  if(bgmCurrent && (bgmCurrent.key===key ||
+      BGM_TRACKS[bgmCurrent.key]===BGM_TRACKS[key])){
+    bgmCurrent.key=key;
+    bgmPlay(bgmCurrent);
+    bgmFadeTo(bgmCurrent,bgmOutgoing,fadeMs);
+    return;
+  }
+  bgmUnlockDecks();
+  var oldCurrent=bgmCurrent;
+  var deck=bgmFreeDeck(key);
+  if(deck===bgmOutgoing) bgmOutgoing=null;
+  bgmOutgoing=(oldCurrent && oldCurrent!==deck) ? oldCurrent : null;
+  bgmCurrent=deck;
+  bgmAssignDeck(deck,key);
+  bgmPlay(deck);
+  bgmFadeTo(deck,bgmOutgoing,fadeMs);
+  setTimeout(bgmPreloadNext,4000);
+}
+function startBgm(){
+  if(!bgmOn) return;
+  bgmUnlockDecks();
+  bgmStarted=true;
+  switchBgm(bgmDesiredKey,700);
+}
+function stopBgm(){
+  if(bgmFadeTimer){ clearInterval(bgmFadeTimer); bgmFadeTimer=null; }
+  if(bgmOutgoing){ bgmRelease(bgmOutgoing); bgmOutgoing=null; }
+  if(bgmCurrent){ bgmRelease(bgmCurrent); bgmCurrent=null; }
+}
+/* 見張り：何らかの理由で現在の曲が止まっていたら再生し直す。
+   読み込み失敗やiPhoneでAudioContextが止まった場合の無音を防ぐ。 */
+setInterval(function(){
+  refreshBgmBtn();
+  if(!bgmOn || !bgmStarted || !bgmCurrent || document.hidden) return;
+  bgmResumeCtx();
+  if(bgmCurrent.audio.paused || bgmCurrent.audio.error){
+    if(bgmCurrent.audio.error){ try{ bgmCurrent.audio.load(); }catch(e){} }
+    bgmPlay(bgmCurrent);
+  }
+},2500);
+/* タップのタイミングでは必ず音声を解錠し、止まっていれば再生し直す */
+document.addEventListener('pointerdown',function(){
+  bgmUnlockDecks();
+  bgmResumeCtx();
+  if(bgmOn && bgmStarted && bgmCurrent && bgmCurrent.audio.paused) bgmPlay(bgmCurrent);
+},true);
+/* 再生状態の確認用（曲名・再生中か・読み込み状態・音量） */
+window.__matsudoBgmState=function(){
+  if(!bgmCurrent) return {key:null,desired:bgmDesiredKey,on:bgmOn,started:bgmStarted};
+  return {key:bgmCurrent.key,desired:bgmDesiredKey,on:bgmOn,started:bgmStarted,
+    paused:bgmCurrent.audio.paused,readyState:bgmCurrent.audio.readyState,
+    currentTime:bgmCurrent.audio.currentTime,duration:bgmCurrent.audio.duration,
+    error:bgmCurrent.audio.error?bgmCurrent.audio.error.code:null,
+    level:bgmLevel(bgmCurrent),ctxState:audioCtx?audioCtx.state:null,
+    src:bgmCurrent.audio.currentSrc,
+    decks:bgmDecks.map(function(d){ return {key:d.key,unlocked:d.unlocked,
+      inUse:d.inUse,paused:d.audio.paused,readyState:d.audio.readyState}; })};
+};
+function refreshBgmBtn(){
+  var btn=document.getElementById('bgmBtn');
+  btn.textContent=bgmOn?'♪ BGM ON':'♪ BGM OFF';
+  btn.classList.toggle('off',!bgmOn);
+  btn.setAttribute('aria-pressed',bgmOn?'true':'false');
+  /* 現在どの曲が再生中かを読み上げでも分かるようにする */
+  var state;
+  if(!bgmOn) state='オフ';
+  else if(bgmCurrent && bgmCurrent.key!==null){
+    state=BGM_NAMES[bgmCurrent.key]+(bgmCurrent.audio.paused?'（停止中）':'を再生中');
+  }else state=BGM_NAMES[bgmDesiredKey];
+  btn.setAttribute('aria-label','BGMのオン・オフを切り替える（現在：'+state+'）');
+}
+document.getElementById('bgmBtn').addEventListener('click',function(e){
+  e.stopPropagation();
+  bgmOn=!bgmOn;
+  refreshBgmBtn();
+  if(bgmOn) startBgm();
+  else stopBgm();
+});
+refreshBgmBtn();
+var titleScreenEl=document.getElementById('titleScreen');
+titleScreenEl.addEventListener('click',function(e){
+  var ts=titleScreenEl;
+  if(ts.classList.contains('hidden')) return;
+  /* ブラウザの自動再生制限のため、最初のタップ（開始ボタン以外）では
+     まずタイトル曲を流す。タイトル曲が流れている間・BGMオフのときは
+     画面のどこをタップしてもゲーム開始。 */
+  var titlePlaying=bgmCurrent && bgmCurrent.key==='title' && !bgmCurrent.audio.paused;
+  /* 開始ボタンを直接押した場合も、まずタイトル曲を流してから始める */
+  if(bgmOn && !titlePlaying && !bgmTitleTried){
+    bgmTitleTried=true;
+    startBgm();
+    document.getElementById('titleSub').textContent=
+      '♪ タイトル曲が流れています。もう一度タップであそびはじめよう';
+    return;
+  }
+  ts.classList.add('hidden');
+  document.body.classList.add('started');
+  layoutPins();
+  playChime('unlock');
+  startBgm();
+  /* 時代の曲へクロスフェード（すぐリセットされた場合は切り替えない） */
+  setTimeout(function(){
+    if(document.body.classList.contains('started')) switchBgm(currentPhase,2600);
+  },900);
+  setTimeout(function(){ if(ts.classList.contains('hidden')) ts.style.display='none'; },560);
+});
+document.getElementById('resetBtn').addEventListener('click',resetGame);
+document.getElementById('againBtn').addEventListener('click',resetGame);
+document.getElementById('lookBtn').addEventListener('click',function(){
+  document.getElementById('complete').classList.remove('show');
+});
+
+/* ================= カメラ操作 ================= */
+var azimuth=0, targetAzimuth=0, distance=46, targetDistance=46, userZoomed=false;
+var compassNeedle=document.getElementById('compassNeedle');
+var compassN=compassNeedle.querySelector('.compass-n');
+var baseLookZ=0.6, lookZOffset=0, targetLookZOffset=0;
+var lookX=0, targetLookX=0;
+function baseDistance(){
+  var base = camera.aspect>=1.2 ? 46
+    : Math.min(76, 46/Math.max(0.55,camera.aspect*1.30));
+  var scale = camera.aspect<0.8
+    ? [1,1.32,1.58][expansionPhase]
+    : [1,1.18,1.36][expansionPhase];
+  if(northPhase) scale*= camera.aspect<0.8 ? 1.10 : 1.07;
+  return base*scale;
+}
+function applyExpansionCamera(phase){
+  targetLookX=[0,5,9.25][phase];
+  if(userZoomed) targetDistance=Math.min(125,targetDistance*1.12);
+  else targetDistance=baseDistance();
+}
+function applyNorthCamera(){
+  /* 左上エリアが見えるよう、少し引いて見る */
+  targetLookZOffset=-2.6;
+  if(userZoomed) targetDistance=Math.min(125,targetDistance*1.07);
+  else targetDistance=baseDistance();
+}
+var dragging=false,lastX=0,lastY=0,pinchDist=0;
+container.addEventListener('pointerdown',function(e){
+  dragging=true; lastX=e.clientX; lastY=e.clientY;
+  container.setPointerCapture(e.pointerId);
+});
+container.addEventListener('pointermove',function(e){
+  if(!dragging) return;
+  var dx=e.clientX-lastX; lastX=e.clientX; lastY=e.clientY;
+  targetAzimuth=Math.max(-0.75,Math.min(0.75,targetAzimuth-dx*0.004));
+});
+function endDrag(){ dragging=false; }
+container.addEventListener('pointerup',endDrag);
+container.addEventListener('pointercancel',endDrag);
+container.addEventListener('wheel',function(e){
+  e.preventDefault(); userZoomed=true;
+  targetDistance=Math.max(30,Math.min(125,targetDistance+e.deltaY*0.03));
+},{passive:false});
+container.addEventListener('touchmove',function(e){
+  if(e.touches.length===2){
+    var d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,
+                     e.touches[0].clientY-e.touches[1].clientY);
+    if(pinchDist>0){ userZoomed=true; targetDistance=Math.max(30,Math.min(125,targetDistance-(d-pinchDist)*0.08)); }
+    pinchDist=d;
+  }
+},{passive:true});
+container.addEventListener('touchend',function(){ pinchDist=0; });
+document.getElementById('rotL').addEventListener('click',function(){
+  targetAzimuth=Math.min(0.75,targetAzimuth+0.35);
+});
+document.getElementById('rotR').addEventListener('click',function(){
+  targetAzimuth=Math.max(-0.75,targetAzimuth-0.35);
+});
+function pixelRatioForLevel(level){
+  var max=maxPixelRatio();
+  var ratios=[max,1.65,1.45,1.25,1.1,1];
+  return Math.min(max,ratios[level]||1);
+}
+function applyPixelRatio(){
+  var ratio=pixelRatioForLevel(pixelRatioLevel);
+  if(Math.abs(ratio-currentPixelRatio)>0.001){
+    currentPixelRatio=ratio;
+    renderer.setPixelRatio(ratio);
+    renderer.setSize(viewportW,viewportH);
+    shadowDirty=true;
+  }
+}
+function resize(){
+  var w=window.innerWidth,h=window.innerHeight;
+  viewportW=w; viewportH=h;
+  currentPixelRatio=pixelRatioForLevel(pixelRatioLevel);
+  renderer.setPixelRatio(currentPixelRatio);
+  renderer.setSize(w,h);
+  camera.aspect=w/h;
+  camera.fov = camera.aspect<0.8 ? 55 : 40;
+  baseLookZ = camera.aspect<0.8 ? 2.4 : 1.0;
+  if(!userZoomed) targetDistance = baseDistance();
+  camera.updateProjectionMatrix();
+}
+window.addEventListener('resize',resize);
+
+/* ================= 初期化とループ ================= */
+POINTS.forEach(function(p){ rebuildPoint(p.id); });
+applyAtmosphere(1);
+refreshTrains(); refreshBoat(); refreshExpansionRail(); refreshPins(); refreshStatus(); updateHint();
+resize();
+distance=targetDistance;
+
+var elapsed=0;
+var lastAnimateTime=0, frameCount=0;
+var frameTimeSum=0, frameTimeCount=0, lastFrameTime=0, pixelRatioCooldown=0;
+var lastNeedleDeg=null;
+function adaptPixelRatio(now){
+  if(!lastFrameTime){ lastFrameTime=now; return; }
+  var interval=now-lastFrameTime;
+  lastFrameTime=now;
+  if(interval>250) return;
+  frameTimeSum+=interval;
+  frameTimeCount++;
+  if(frameTimeCount<50) return;
+  var avg=frameTimeSum/frameTimeCount;
+  frameTimeSum=0; frameTimeCount=0;
+  if(now<pixelRatioCooldown) return;
+  /* 60fpsを保てない端末では解像度を少しずつ下げ、余裕があれば戻す */
+  if(avg>19.5 && pixelRatioLevel<5){
+    pixelRatioLevel++;
+    applyPixelRatio();
+    pixelRatioCooldown=now+2500;
+  } else if(avg<12.5 && pixelRatioLevel>0){
+    pixelRatioLevel--;
+    applyPixelRatio();
+    pixelRatioCooldown=now+4000;
+  }
+}
+function animate(now){
+  requestAnimationFrame(animate);
+  now=now||performance.now();
+  var rawDt=lastAnimateTime ? (now-lastAnimateTime)/1000 : 0;
+  lastAnimateTime=now;
+  /* タイトル画面の裏や、画面が見えていないときは描画しない */
+  if(document.hidden ||
+     (!titleScreenEl.classList.contains('hidden') && titleScreenEl.style.display!=='none')){
+    lastFrameTime=0;
+    return;
+  }
+  var dt=Math.min(rawDt,0.05);
+  elapsed+=dt;
+  frameCount++;
+  adaptPixelRatio(now);
+  try{
+    azimuth+=(targetAzimuth-azimuth)*Math.min(1,dt*6);
+    /* 方位磁針：初期は北が右寄りの右上（+72度）、画面を回すと針も追従する */
+    var needleDeg=Math.round((72+azimuth*180/Math.PI)*100)/100;
+    if(needleDeg!==lastNeedleDeg){
+      lastNeedleDeg=needleDeg;
+      compassNeedle.style.transform='rotate('+needleDeg+'deg)';
+      compassN.style.transform='translateX(-50%) rotate('+(-needleDeg)+'deg)';
+    }
+    /* マップが広がるときは、カメラもゆっくり引く */
+    var expandingNow=landAnims.length>0;
+    distance+=(targetDistance-distance)*Math.min(1,dt*(expandingNow?0.85:5));
+    var elev=0.82;
+    lookX+=(targetLookX-lookX)*Math.min(1,dt*(expandingNow?0.6:1.8));
+    lookZOffset+=(targetLookZOffset-lookZOffset)*Math.min(1,dt*(expandingNow?0.55:1.6));
+    updateAtmosphere(dt);
+    camera.position.set(
+      lookX+Math.sin(azimuth)*Math.cos(elev)*distance,
+      Math.sin(elev)*distance,
+      Math.cos(azimuth)*Math.cos(elev)*distance);
+    camera.lookAt(lookX,0.6,baseLookZ+lookZOffset);
+
+    var trainMax=[21,29,38][expansionPhase];
+    trains.forEach(function(t){
+      t.g.position.x+=t.speed*t.dir*dt;
+      if(t.branch){
+        if(t.g.position.x>t.maxX) t.g.position.x=3.8;
+        t.g.position.z=TRACK_Z2; /* 線路は一直線 */
+      } else if(t.dir>0 && t.g.position.x>trainMax) t.g.position.x=-24;
+      else if(t.dir<0 && t.g.position.x<-21) t.g.position.x=trainMax+3;
+    });
+    if(skyTrain){
+      skyTrain.position.x+=dt*7.5;
+      skyTrain.position.y=6.25+Math.sin(elapsed*2.2)*0.08;
+      if(skyTrain.position.x>38) skyTrain.position.x=-24;
+    }
+    var carMax=[17.5,26.5,35][expansionPhase];
+    cars.forEach(function(c){
+      if(!c.g.visible) return;
+      c.g.position.x+=c.speed*c.dir*dt;
+      if(c.dir>0 && c.g.position.x>carMax) c.g.position.x=-10.5;
+      if(c.dir<0 && c.g.position.x<-10.5) c.g.position.x=carMax;
+    });
+    if(boat){
+      boat.position.z+=dt*0.85;
+      boat.position.y=0.12+Math.sin(elapsed*2)*0.045;
+      boat.rotation.z=Math.sin(elapsed*1.6)*0.03;
+      if(boat.position.z>13) boat.position.z=-13;
+    }
+    if(rotatingRestaurant && !reduced && revealed.kitemite && levels.kitemite<=2){
+      rotatingRestaurant.rotation.y+=dt*0.34;
+    }
+    if(ferrisWheel && !reduced){
+      ferrisWheel.rotation.z+=dt*0.22;
+      ferrisCabins.forEach(function(cab){ cab.rotation.z=-ferrisWheel.rotation.z; });
+    }
+    clouds.forEach(function(cl,i){
+      cl.position.x+=dt*(0.25+i*0.05);
+      if(cl.position.x>42) cl.position.x=-32;
+    });
+    POINTS.forEach(function(p,i){
+      if(p._ring.visible && !reduced){
+        var s=1+Math.sin(elapsed*3+i*1.1)*0.18;
+        p._ring.scale.set(s,s,1);
+      }
+    });
+    updateWalkers(elapsed,dt);
+    updateEffects(dt);
+
+    for(var pi=pops.length-1;pi>=0;pi--){
+      var pop=pops[pi]; pop.t+=dt/0.65;
+      if(pop.t>=1){ pop.g.scale.set(1,1,1); pops.splice(pi,1); }
+      else{
+        var e=easeOutBack(pop.t);
+        pop.g.scale.set(0.6+0.4*e,0.25+0.75*e,0.6+0.4*e);
+      }
+    }
+    for(var qi=particles.length-1;qi>=0;qi--){
+      var q=particles[qi]; q.life+=dt;
+      if(q.life>=q.max){ scene.remove(q.m); disposeObject(q.m); particles.splice(qi,1); continue; }
+      if(!q.spin) q.vy-=6.5*dt;
+      q.m.position.x+=q.vx*dt; q.m.position.y+=q.vy*dt; q.m.position.z+=q.vz*dt;
+      if(q.spin){ q.m.rotation.x+=dt*3; q.m.rotation.y+=dt*2.2; }
+      q.m.material.opacity=1-q.life/q.max;
+    }
+    if(shownPop!==targetPop){
+      var diff=targetPop-shownPop;
+      shownPop+=Math.sign(diff)*Math.max(1,Math.round(Math.abs(diff)*dt*3.2));
+      if(Math.abs(targetPop-shownPop)<2) shownPop=targetPop;
+      statusEls.pop.textContent=shownPop.toLocaleString();
+    }
+    if(shadowDirty || frameCount%2===0){
+      renderer.shadowMap.needsUpdate=true;
+      shadowDirty=false;
+    }
+    renderer.render(scene,camera);
+    layoutPins();
+  }catch(err){
+    errBox.style.display='block';
+    errBox.textContent='エラー: '+(err && err.message ? err.message : err);
+  }
+}
+animate();
+})();
+</script>
+</body>
+</html>
