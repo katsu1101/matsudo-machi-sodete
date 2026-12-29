@@ -1,0 +1,45 @@
+{
+  "name": "松戸まち育て",
+  "short_name": "松戸まち育て",
+  "description": "松戸の街を宿場町の時代から未来まで育てる街づくり進化ゲーム。ピンをタップして進化させ、6つの歴史フェーズで街を発展させよう！",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#bfe8f5",
+  "theme_color": "#bfe8f5",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "og-image.jpg",
+      "sizes": "1200x630",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "松戸まち育て タイトル画面"
+    }
+  ],
+  "categories": [
+    "games",
+    "entertainment"
+  ]
+}

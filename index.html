@@ -5,7 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light" />
 <meta name="theme-color" content="#bfe8f5" />
-<link rel="icon" href="data:," />
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="松戸まち育て" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<link rel="alternate" type="text/plain" href="llms.txt" title="llms.txt" />
 <title>松戸まち育て</title>
 <meta name="description" content="松戸の街を宿場町の時代から未来まで育てる街づくり進化ゲーム。ピンをタップして進化させ、6つの歴史フェーズで街を発展させよう！" />
 <!-- SNSでリンクを共有したときの表示（X・LINE・Facebookなど）。
@@ -446,6 +453,31 @@
     #eraDots i.next { animation:none; }
   }
 </style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VideoGame",
+  "name": "松戸まち育て",
+  "description": "松戸の街を宿場町の時代から未来まで育てる街づくり進化ゲーム。ピンをタップして進化させ、6つの歴史フェーズで街を発展させるブラウザゲーム。",
+  "url": "https://katsu1101.github.io/matsudo-machi-sodete/",
+  "image": "https://katsu1101.github.io/matsudo-machi-sodete/og-image.jpg",
+  "inLanguage": "ja",
+  "genre": "街づくり進化ゲーム",
+  "gamePlatform": "Web browser",
+  "applicationCategory": "GameApplication",
+  "operatingSystem": "Any",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "JPY"
+  },
+  "author": {
+    "@type": "Person",
+    "name": "かつき",
+    "url": "https://katsu1101.github.io/"
+  }
+}
+</script>
 </head>
 <body>
 <div id="scene"></div>
