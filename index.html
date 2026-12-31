@@ -334,9 +334,7 @@
     55%{transform:perspective(320px) rotateY(0deg) scale(1.4);opacity:1}
     100%{transform:perspective(320px) rotateY(0deg) scale(1.12);opacity:1}
   }
-  @media (prefers-reduced-motion: reduce) {
-    .pin.name-out .pin-name,.pin.name-in .pin-name { animation:none; }
-  }
+  /* 名称の回転はゲームの中心演出なので、OSのアニメーション抑制設定でも止めない */
 
   /* ---------- Bottom panel ---------- */
   #panel {
@@ -3172,7 +3170,7 @@ function showCalendarFlip(toPhase,gen){
   calendarTimer=setTimeout(function(){
     if(gen!==undefined && gen!==gameGen) return;
     cal.classList.remove('show'); cal.innerHTML='';
-  },reduced?1500:4200);
+  },4200);
 }
 function hideCalendarFlip(){
   var cal=document.getElementById('calendarFlip');
@@ -3185,7 +3183,7 @@ function runEvents(events,gen){
   if(gen!==gameGen) return;
   if(!events.length){ hideBanner(); unlockPinActivation(); busy=false; updateHint(); return; }
   var ev=events.shift();
-  var dur=reduced?2600:4300; /* 相乗効果のメッセージを読み終わるまで */
+  var dur=4300; /* 相乗効果のメッセージを読み終わるまで */
   if(ev.type==='synergy'){
     document.body.classList.add('synergy-on');
     var syn=ev.syn;
@@ -3324,7 +3322,7 @@ function evolve(id){
     events.filter(function(e){ return e.type==='synergy'; }).length;
   if(currentPhase<6 && phaseGoalsMet(currentPhase)){
     if(currentPhase<5 || synergyAfter>=FUTURE_SYNERGY_NEED){
-      events.push({type:'wait',dur:reduced?600:2000});
+      events.push({type:'wait',dur:2000});
       events.push({type:'phase',phase:currentPhase+1});
     }
   }
@@ -3371,8 +3369,8 @@ function evolve(id){
   /* 名称文字が回転するアニメーションの長さ。非表示・相乗効果・
      フェーズ切り替え・次のピン活性化は、すべてこのアニメーションが
      終わってから実行する。文字が同じ場合は回転自体を行わない */
-  var renameSwapMs=reduced?250:780;   /* 旧名称が裏返り、新名称に切り替わる時刻 */
-  var renameDoneMs=reduced?1100:2600; /* 新名称を見せ終えて renaming を外す時刻 */
+  var renameSwapMs=780;   /* 旧名称が裏返り、新名称に切り替わる時刻 */
+  var renameDoneMs=2600; /* 新名称を見せ終えて renaming を外す時刻 */
   if(labelTextChanged){
     /* ピン名称ラベルがクルッと回り、裏返ったところで新名称に切り替わる */
     setTimeout(function(){
@@ -3398,9 +3396,9 @@ function evolve(id){
      回転しない相乗効果は、進化の直後にすぐ始める（タイムラグなし） */
   var firstSynergyAt=events.findIndex(function(e){ return e.type==='synergy'; });
   var eventDelay = labelTextChanged ? renameDoneMs+400
-    : (!events.length ? (reduced?200:1100)
+    : (!events.length ? 1100
     : (firstSynergyAt===0 ? 700
-    : (firstSynergyAt>0 ? 900 : (reduced?900:2000))));
+    : (firstSynergyAt>0 ? 900 : 2000)));
   setTimeout(function(){ runEvents(events,gen); },eventDelay);
 }
 function resetGame(){
