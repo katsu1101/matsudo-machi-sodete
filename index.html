@@ -3044,6 +3044,8 @@ function phaseTiming(phase){
     total:2900+base+steps*interval+5300};
 }
 function enterPhase(phase,gen){
+  /* 予兆バナーを消してからピンを現し、上部のメッセージで隠れないようにする */
+  hideBanner();
   currentPhase=phase;
   /* 空の色は予兆から引き継いで、ゆっくり新しい時代の色へ */
   atmo.rate=0.95;
