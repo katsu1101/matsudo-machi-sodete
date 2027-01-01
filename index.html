@@ -311,10 +311,6 @@
     #calendarFlip { width:min(260px,74vw); height:172px; top:42%; }
     .cal-page .cal-era { font-size:23px; }
   }
-  @media (prefers-reduced-motion: reduce) {
-    .cal-page { animation:none; opacity:0; }
-    .cal-page.last { opacity:1; }
-  }
   /* 名称が変わるチェンジのとき：名称ラベルがクルッと回って新名称になる。
      前半で旧名称が裏返り、回転の途中で新名称に切り替わって表に戻る */
   .pin .pin-name { display:inline-block; transform-origin:50% 50%; }
@@ -388,10 +384,6 @@
     #titleSub { font-size:12.5px; }
     #startBtn { min-height:52px; font-size:16.5px; padding:0 32px; }
   }
-  @media (prefers-reduced-motion: reduce) {
-    #titleScreen { transition:none; }
-    #startBtn { animation:none; }
-  }
 
   /* ---------- Completion ---------- */
   #complete {
@@ -439,16 +431,6 @@
     .pin .bubble { font-size:12px; padding:6px 8px; }
     #panelTitle { font-size:15.5px; }
     #panelText { font-size:12.5px; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .pin .badge { animation:none; }
-    .pin.synergy .bubble, .pin.new .bubble, .pin.ready .bubble { animation:none; }
-    body.event-sequence .pin.new .bubble { animation:none !important; }
-    #eventBanner.show { animation:none; opacity:1; transform:translateX(-50%); }
-    #eventBanner.fade-out { animation:none; opacity:0; }
-    #devBar { transition:none; }
-    body, #eraTint { transition:none; }
-    #eraDots i.next { animation:none; }
   }
 </style>
 <script type="application/ld+json">
@@ -554,7 +536,8 @@ window.addEventListener('error', function(e){
   errBox.style.display='block';
   errBox.textContent = 'エラー: ' + (e.message||e.type);
 });
-var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* アニメーションはゲームの中心演出のため、OSの抑制設定では止めない */
+var reduced = false;
 
 /* ================= 歴史フェーズ =================
    各ピンは5段階進化。caps[フェーズ-1] がその時代に進化できる上限。
